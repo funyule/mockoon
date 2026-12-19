@@ -26,10 +26,9 @@ export const SettingsDefault: Settings = {
   dialogWorkingDir: '',
   startEnvironmentsOnLoad: false,
   logTransactions: false,
-  environmentsCategoriesOrder: ['local', 'cloud'],
+  environmentsCategoriesOrder: ['local'],
   environmentsCategoriesCollapsed: {
-    local: false,
-    cloud: false
+    local: false
   },
   envVarsPrefix: defaultEnvironmentVariablesPrefix,
   activeEnvironmentUuid: null,
@@ -114,14 +113,13 @@ export const SettingsSchema = Joi.object<Settings, true>({
     .failover(SettingsDefault.logTransactions)
     .required(),
   environmentsCategoriesOrder: Joi.array()
-    .items(Joi.string().valid('cloud', 'local'), Joi.any().strip())
+    .items(Joi.string().valid('local'), Joi.any().strip())
     .failover(SettingsDefault.environmentsCategoriesOrder)
     .required(),
   environmentsCategoriesCollapsed: Joi.object<
     Settings['environmentsCategoriesCollapsed'],
     true
   >({
-    cloud: Joi.boolean().required(),
     local: Joi.boolean().required()
   })
     .failover(SettingsDefault.environmentsCategoriesCollapsed)

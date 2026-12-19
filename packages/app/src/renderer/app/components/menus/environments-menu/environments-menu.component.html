@@ -75,7 +75,7 @@
           <ng-container
             [ngTemplateOutlet]="environmentListTemplate"
             [ngTemplateOutletContext]="{
-              isCloud: category.id === 'cloud',
+              isCloud: false,
               environments: environments[category.id],
               activeEnvironment: activeEnvironment,
               environmentsStatus: environmentsStatus,
@@ -148,71 +148,69 @@
               <div
                 class="nav-link-subtitle mt-1 d-flex align-items-center svg-text-align"
               >
-                  <!-- Display local server URL and status -->
-                  @if (environmentsStatus[environment.uuid]) {
-                    <app-svg
-                      class="me-2"
-                      [class]="{
-                        'text-success':
-                          environmentsStatus[environment.uuid]?.running &&
-                          !environmentsStatus[environment.uuid]?.needRestart,
-                        'text-muted':
-                          !environmentsStatus[environment.uuid]?.running,
-                        'text-orange':
-                          environmentsStatus[environment.uuid]?.needRestart
-                      }"
-                      icon="computer"
-                      size="12"
-                      [ngbTooltip]="
+                <!-- Display local server URL and status -->
+                @if (environmentsStatus[environment.uuid]) {
+                  <app-svg
+                    class="me-2"
+                    [class]="{
+                      'text-success':
                         environmentsStatus[environment.uuid]?.running &&
-                        !environmentsStatus[environment.uuid]?.needRestart
-                          ? 'Local server running'
-                          : !environmentsStatus[environment.uuid]?.running
-                            ? 'Local server stopped'
-                            : environmentsStatus[environment.uuid]?.needRestart
-                              ? 'Local server needs restart'
-                              : ''
-                      "
-                    />
-                  }
-                  @if (environment.tlsOptions.enabled) {
-                    <app-svg
-                      class="text-warning me-2"
-                      icon="lock"
-                      size="12"
-                      ngbTooltip="TLS enabled"
-                    />
-                  }
-                  @if (environment.proxyMode) {
-                    <app-svg
-                      class="text-primary me-2"
-                      icon="security"
-                      size="12"
-                      ngbTooltip="Proxy mode enabled"
-                    />
-                  }
-                  @if ((logsRecording$ | async)[environment.uuid] === true) {
-                    <app-svg
-                      class="text-danger animation-flash me-2"
-                      icon="record"
-                      size="12"
-                      ngbTooltip="Recording in progress"
-                    />
-                  }
-                  @let localUrl =
-                    instanceUrls[environment.uuid].localUrl +
-                    (environment?.endpointPrefix
-                      ? '/' + environment?.endpointPrefix
-                      : '');
-                  <span
-                    class="text-truncate pe-1"
-                    (click)="
-                      copyUrlToClipboard(environment, $event)
+                        !environmentsStatus[environment.uuid]?.needRestart,
+                      'text-muted':
+                        !environmentsStatus[environment.uuid]?.running,
+                      'text-orange':
+                        environmentsStatus[environment.uuid]?.needRestart
+                    }"
+                    icon="computer"
+                    size="12"
+                    [ngbTooltip]="
+                      environmentsStatus[environment.uuid]?.running &&
+                      !environmentsStatus[environment.uuid]?.needRestart
+                        ? 'Local server running'
+                        : !environmentsStatus[environment.uuid]?.running
+                          ? 'Local server stopped'
+                          : environmentsStatus[environment.uuid]?.needRestart
+                            ? 'Local server needs restart'
+                            : ''
                     "
-                    ngbTooltip="Click to copy"
-                  >
-                    {{ localUrl }}
-                  </span>
+                  />
+                }
+                @if (environment.tlsOptions.enabled) {
+                  <app-svg
+                    class="text-warning me-2"
+                    icon="lock"
+                    size="12"
+                    ngbTooltip="TLS enabled"
+                  />
+                }
+                @if (environment.proxyMode) {
+                  <app-svg
+                    class="text-primary me-2"
+                    icon="security"
+                    size="12"
+                    ngbTooltip="Proxy mode enabled"
+                  />
+                }
+                @if ((logsRecording$ | async)[environment.uuid] === true) {
+                  <app-svg
+                    class="text-danger animation-flash me-2"
+                    icon="record"
+                    size="12"
+                    ngbTooltip="Recording in progress"
+                  />
+                }
+                @let localUrl =
+                  instanceUrls[environment.uuid].localUrl +
+                  (environment?.endpointPrefix
+                    ? '/' + environment?.endpointPrefix
+                    : '');
+                <span
+                  class="text-truncate pe-1"
+                  (click)="copyUrlToClipboard(environment, $event)"
+                  ngbTooltip="Click to copy"
+                >
+                  {{ localUrl }}
+                </span>
               </div>
             </div>
             <div

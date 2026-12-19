@@ -1,6 +1,6 @@
 {
   "uuid": "2721eb99-7031-40ae-8725-0c37edc3976a",
-  "lastMigration": 33,
+  "lastMigration": 34,
   "name": "Swagger Petstore",
   "endpointPrefix": "v1",
   "latency": 0,

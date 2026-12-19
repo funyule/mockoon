@@ -597,4 +597,57 @@ describe('Migrations', () => {
       );
     });
   });
+
+  describe('migration n. 34', () => {
+    it('should rewrite internet.userName and remove demo documentation URLs', () => {
+      const environment: any = {
+        data: [
+          {
+            value:
+              '[\n  {\n    "username": "{{faker \'internet.userName\'}}"\n  }\n]'
+          }
+        ],
+        routes: [
+          {
+            responses: [
+              {
+                body: '{\n  "Templating example": "For more information about templating: https://mockoon.com/docs/latest/templating/overview/"\n}'
+              },
+              {
+                body: 'Mockoon can also act as a proxy and forward all entering requests that are not caught by declared routes. \nYou can activate this option in the environment settings ("Settings" tab at the top). \nTo learn more: https://mockoon.com/docs/latest/server-configuration/proxy-mode/\n\nAll entering requests, and responses from the proxied server will be recorded and can be automatically mocked ("Logs" tab at the top).\nTo learn more: https://mockoon.com/docs/latest/logging-and-recording/requests-logging/'
+              }
+            ]
+          }
+        ],
+        callbacks: [
+          {
+            body: "{{faker 'internet.userName'}}"
+          }
+        ]
+      };
+
+      applyMigration(34, environment);
+
+      strictEqual(
+        environment.data[0].value.includes('internet.username'),
+        true
+      );
+      strictEqual(
+        environment.data[0].value.includes('internet.userName'),
+        false
+      );
+      strictEqual(
+        environment.routes[0].responses[0].body.includes('mockoon.com'),
+        false
+      );
+      strictEqual(
+        environment.routes[0].responses[1].body.includes('mockoon.com'),
+        false
+      );
+      strictEqual(
+        environment.callbacks[0].body,
+        "{{faker 'internet.username'}}"
+      );
+    });
+  });
 });

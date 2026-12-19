@@ -15,7 +15,7 @@ export enum FileWatcherOptions {
   AUTO = 'auto'
 }
 
-export type EnvironmentsCategories = 'cloud' | 'local';
+export type EnvironmentsCategories = 'local';
 
 export type RecentLocalEnvironment = {
   name: string;

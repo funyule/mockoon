@@ -95,8 +95,7 @@ export default class Start extends Command {
       default: defaultEnvironmentVariablesPrefix
     }),
     'disable-admin-api': Flags.boolean({
-      description:
-        'Disable the admin API, enabled by default (more info: https://mockoon.com/docs/latest/admin-api/overview/)',
+      description: 'Disable the admin API, enabled by default',
       default: false
     }),
     'admin-api-token': Flags.string({
@@ -113,7 +112,7 @@ export default class Start extends Command {
     }),
     'disable-tls': Flags.boolean({
       description:
-        'Disable TLS for all environments. TLS configuration is part of the environment configuration (more info: https://mockoon.com/docs/latest/server-configuration/serving-over-tls/).',
+        'Disable TLS for all environments. TLS configuration is part of the environment configuration.',
       default: false
     }),
     'max-transaction-logs': Flags.integer({
