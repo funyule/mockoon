@@ -1,4 +1,4 @@
-import { BrowserWindow, Menu, shell } from 'electron';
+import { BrowserWindow, Menu } from 'electron';
 import { Config } from 'src/main/config';
 import { showFolderInExplorer } from 'src/main/libs/paths';
 import {
@@ -251,25 +251,6 @@ export const createMenu = (mainWindow: BrowserWindow): Menu => {
     label: 'Tools',
     submenu: [
       {
-        label: 'CLI',
-        click: () => {
-          shell.openExternal('https://mockoon.com/cli/');
-        }
-      },
-      {
-        label: 'Docker repository',
-        click: () => {
-          shell.openExternal('https://hub.docker.com/u/mockoon');
-        }
-      },
-      {
-        label: 'Mock samples',
-        click: () => {
-          shell.openExternal('https://mockoon.com/mock-samples/');
-        }
-      },
-      { type: 'separator' },
-      {
         label: 'Show app data folder',
         click: () => {
           showFolderInExplorer('userData');
@@ -287,31 +268,6 @@ export const createMenu = (mainWindow: BrowserWindow): Menu => {
   menu.push({
     label: 'Help',
     submenu: [
-      {
-        label: 'Official website',
-        click: () => {
-          shell.openExternal('https://mockoon.com');
-        }
-      },
-      {
-        label: 'Docs',
-        click: () => {
-          shell.openExternal('https://mockoon.com/docs');
-        }
-      },
-      {
-        label: 'Tutorials',
-        click: () => {
-          shell.openExternal('https://mockoon.com/tutorials/');
-        }
-      },
-      {
-        label: 'Get support',
-        click: () => {
-          shell.openExternal('https://mockoon.com/contact/');
-        }
-      },
-      { type: 'separator' },
       {
         label: `Release notes v${Config.appVersion}`,
         click: () => {

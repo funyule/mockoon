@@ -6,5 +6,5 @@ export const environment: AppEnvironment = {
   remoteConfig: 'dev',
   ci: false,
   websiteUrl: 'http://localhost:3000/',
-  defaultApiUrl: 'http://localhost:5003/'
+  defaultApiUrl: ''
 };

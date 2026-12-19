@@ -1,4 +1,3 @@
-import { DeployRegions } from 'src/shared/cloud';
 import { defaultEnvironmentVariablesPrefix } from '@mockoon/commons';
 import * as Joi from 'joi';
 import { Config } from 'src/renderer/config';
@@ -38,7 +37,6 @@ export const SettingsDefault: Settings = {
   enableRandomLatency: false,
   recentLocalEnvironments: [],
   displayLogsIsoTimestamp: false,
-  deployPreferredRegion: null,
   commandPaletteRecentCommands: []
 };
 
@@ -158,17 +156,6 @@ export const SettingsSchema = Joi.object<Settings, true>({
     .required(),
   displayLogsIsoTimestamp: Joi.boolean()
     .failover(SettingsDefault.displayLogsIsoTimestamp)
-    .required(),
-  deployPreferredRegion: Joi.string()
-    .valid(
-      DeployRegions.US,
-      DeployRegions.CA,
-      DeployRegions.EU,
-      DeployRegions.ASIA,
-      DeployRegions.AU,
-      DeployRegions.SA
-    )
-    .failover(SettingsDefault.deployPreferredRegion)
     .required(),
   commandPaletteRecentCommands: Joi.array()
     .items(Joi.string(), Joi.any().strip())

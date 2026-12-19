@@ -28,7 +28,7 @@ const commonOptions = {
     WEBSITE_URL: JSON.stringify(
       isDev ? 'http://localhost:3000/' : 'https://github.com/funyule/mockoon/'
     ),
-    DEFAULT_API_URL: JSON.stringify(isDev ? 'http://localhost:5003/' : '')
+    DEFAULT_API_URL: JSON.stringify('')
   },
   logLevel: 'info'
 };
