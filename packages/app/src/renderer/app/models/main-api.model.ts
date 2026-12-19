@@ -79,7 +79,6 @@ export interface MainAPIModel {
   send(channel: 'APP_UPDATE_MENU_STATE', state: MenuStateUpdatePayload): void;
   send(channel: 'APP_WRITE_CLIPBOARD', data: any): void;
   send(channel: 'APP_QUIT' | 'APP_HIDE_WINDOW' | 'APP_APPLY_UPDATE'): void;
-  send(channel: 'APP_AUTH', loginURL?: string): void;
   send(
     channel: 'APP_SHOW_FILE' | 'APP_OPEN_FILE',
     path: string,
@@ -121,14 +120,8 @@ export interface MainAPIModel {
     listener: (version: string) => void
   ): void;
   receive(
-    channel: 'APP_AUTH_CALLBACK',
-    listener: (token: string) => void
-  ): void;
-  receive(
     channel: 'APP_CUSTOM_PROTOCOL',
-    listener:
-      | ((action: 'load-environment', parameters: { url: string }) => void)
-      | ((action: 'auth', parameters: { token: string }) => void)
+    listener: (action: 'load-environment', parameters: { url: string }) => void
   ): void;
 
   receive(

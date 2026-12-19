@@ -1,11 +1,8 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { map, tap } from 'rxjs';
-import { SvgComponent } from 'src/renderer/app/components/svg/svg.component';
+import { tap } from 'rxjs';
 import { UIService } from 'src/renderer/app/services/ui.service';
-import { UserService } from 'src/renderer/app/services/user.service';
 import { updateFeedbackAction } from 'src/renderer/app/stores/actions';
 import { Store } from 'src/renderer/app/stores/store';
 
@@ -13,21 +10,17 @@ import { Store } from 'src/renderer/app/stores/store';
   selector: 'app-feedback-modal',
   templateUrl: './feedback-modal.component.html',
   styleUrls: ['./feedback-modal.component.scss'],
-  imports: [ReactiveFormsModule, SvgComponent, AsyncPipe]
+  imports: [ReactiveFormsModule]
 })
 export class FeedbackModalComponent {
   private uiService = inject(UIService);
   private store = inject(Store);
-  private userService = inject(UserService);
 
   public feedbackControl = new FormControl<string>('', [
     Validators.required,
     Validators.maxLength(10000),
     Validators.minLength(10)
   ]);
-  public userEmail$ = this.store
-    .select('user')
-    .pipe(map((user) => user?.email));
 
   constructor() {
     this.feedbackControl.setValue(this.store.get('feedback'));
@@ -37,17 +30,6 @@ export class FeedbackModalComponent {
         takeUntilDestroyed(),
         tap((feedback) => {
           this.store.update(updateFeedbackAction(feedback));
-        })
-      )
-      .subscribe();
-  }
-
-  public send() {
-    this.userService
-      .sendFeedback(this.feedbackControl.value)
-      .pipe(
-        tap(() => {
-          this.close();
         })
       )
       .subscribe();

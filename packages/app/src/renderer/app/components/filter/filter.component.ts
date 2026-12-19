@@ -15,7 +15,6 @@ import { FocusableInputs } from 'src/renderer/app/enums/ui.enum';
 import { StoreType } from 'src/renderer/app/models/store.model';
 import { EventsService } from 'src/renderer/app/services/events.service';
 import { MainApiService } from 'src/renderer/app/services/main-api.service';
-import { UIService } from 'src/renderer/app/services/ui.service';
 import { updateFilterAction } from 'src/renderer/app/stores/actions';
 import { Store } from 'src/renderer/app/stores/store';
 
@@ -35,7 +34,6 @@ export class FilterComponent {
   private store = inject(Store);
   private formBuilder = inject(UntypedFormBuilder);
   private eventsService = inject(EventsService);
-  private uiService = inject(UIService);
   private mainApiService = inject(MainApiService);
   public readonly filterName = input.required<keyof StoreType['filters']>();
   public readonly focusableInput = input.required<FocusableInputs>();
@@ -58,9 +56,7 @@ export class FilterComponent {
       event.shiftKey &&
       event.key.toLowerCase() === 'f'
     ) {
-      if (this.uiService.getModalInstance('templates')) {
-        this.eventsService.focusInput.next(FocusableInputs.TEMPLATES_FILTER);
-      } else if (this.store.get('activeView') === 'ENV_ROUTES') {
+      if (this.store.get('activeView') === 'ENV_ROUTES') {
         this.eventsService.focusInput.next(FocusableInputs.ROUTE_FILTER);
       } else if (this.store.get('activeView') === 'ENV_DATABUCKETS') {
         this.eventsService.focusInput.next(FocusableInputs.DATABUCKET_FILTER);

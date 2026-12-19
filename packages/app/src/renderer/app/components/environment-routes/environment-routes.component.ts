@@ -7,7 +7,7 @@ import {
   UntypedFormBuilder,
   UntypedFormGroup
 } from '@angular/forms';
-import { DeployInstance } from '@mockoon/cloud';
+import { DeployInstance } from 'src/shared/cloud';
 import {
   Environment,
   FileExtensionsWithTemplating,

@@ -1,4 +1,4 @@
-import { Plans } from '@mockoon/cloud';
+import { Plans } from 'src/shared/cloud';
 
 export const planLabels: Record<Plans, string> = {
   FREE: 'Free',

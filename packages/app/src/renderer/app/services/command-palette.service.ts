@@ -1,5 +1,4 @@
 import { Service, inject } from '@angular/core';
-import { Plans } from '@mockoon/cloud';
 import { Route, RouteType } from '@mockoon/commons';
 import { Observable, from, map } from 'rxjs';
 import { CharCode } from 'src/renderer/app/enums/charcode.enum';
@@ -349,24 +348,7 @@ export class CommandPaletteService {
     const hasActiveCallback = !!activeCallback;
     const activeCallbackUuid = activeCallback?.uuid;
     const environmentDescriptors = this.store.get('settings').environments;
-    const isUserConnected = !!this.store.get('user');
-    const isUserConnectedAndPaid = this.store.get('user')?.plan !== Plans.FREE;
-    const isSyncConnected = this.store.get('sync')?.status;
-    const canCreateCloudEnvironment =
-      this.settingsService.canCreateCloudEnvironment();
-    const isNotSelfHosted = !this.settingsService.getIsSelfHosted();
-
     const commonCommands: Commands = [
-      {
-        id: 'NEW_CLOUD_ENVIRONMENT',
-        label: 'Create a New Remote Environment',
-        action: () => {
-          this.environmentsService.addCloudEnvironment(null, true).subscribe();
-        },
-        score: 1,
-        enabled:
-          isUserConnectedAndPaid && isSyncConnected && canCreateCloudEnvironment
-      },
       {
         id: 'VIEW_SELECT_PREVIOUS_ENVIRONMENT',
         label: 'Select Previous Environment',
@@ -623,19 +605,6 @@ export class CommandPaletteService {
         enabled: hasActiveEnvironment && isActiveEnvironmentEditable
       },
       {
-        id: 'OPEN_TEMPLATES',
-        label: 'Open Templates Dialog',
-        action: () => {
-          this.uiService.openModal('templates');
-        },
-        score: 1,
-        enabled:
-          hasActiveEnvironment &&
-          isActiveEnvironmentEditable &&
-          isNotSelfHosted &&
-          isUserConnected
-      },
-      {
         id: 'ENVIRONMENT_TOGGLE_RECORDING',
         label: 'Toggle Recording for Current Environment',
         action: () => {
@@ -738,18 +707,6 @@ export class CommandPaletteService {
         },
         score: 1,
         enabled: true
-      },
-      {
-        id: 'IMPORT_CLOUD_OPENAPI',
-        label: 'New remote environment from OpenAPI/Swagger',
-        action: () => {
-          this.uiService.openModal('openApiImport', {
-            mode: 'import',
-            cloud: true
-          });
-        },
-        score: 1,
-        enabled: isSyncConnected && canCreateCloudEnvironment
       },
       {
         id: 'EXPORT_ENVIRONMENT_OPENAPI_JSON',
@@ -971,36 +928,8 @@ export class CommandPaletteService {
           },
           score: 1,
           enabled: true
-        },
-        {
-          id: 'CONVERT_ENVIRONMENT_TO_CLOUD',
-          label: 'Convert Current Local Environment to Remote',
-          action: () => {
-            this.environmentsService
-              .convertCurrentEnvironmentToCloud()
-              .subscribe();
-          },
-          score: 1,
-          enabled:
-            hasActiveEnvironment &&
-            activeEnvironmentIsLocal &&
-            isSyncConnected &&
-            canCreateCloudEnvironment
         }
       );
-    } else {
-      commonCommands.push({
-        id: 'NEW_CLOUD_ENVIRONMENT_CLIPBOARD',
-        label:
-          "Create a New Remote Environment From Clipboard (Mockoon's JSON format)",
-        action: () => {
-          this.environmentsService
-            .newEnvironmentFromClipboard(true)
-            .subscribe();
-        },
-        score: 1,
-        enabled: isSyncConnected && canCreateCloudEnvironment
-      });
     }
 
     const selectEnvironmentCommands: Commands = this.store

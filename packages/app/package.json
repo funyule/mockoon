@@ -18,6 +18,9 @@
   "browserslist": [
     "Chrome >= 119"
   ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
   "main": "./dist/app.js",
   "scripts": {
     "test:unit": "node --import tsx --test \"test/unit/**/*.test.ts\"",
@@ -35,15 +38,12 @@
     "start": "electron . --remote-debugging-port=8888 --data-folder=./tmp --enable-dev-tools"
   },
   "dependencies": {
-    "@microsoft/fetch-event-source": "2.0.1",
-    "@mockoon/cloud": "9.11.0",
     "@mockoon/commons": "9.11.0",
     "@mockoon/commons-server": "9.11.0",
     "chokidar": "6.0.1",
     "electron-json-storage": "4.6.0",
     "electron-window-state": "5.0.3",
-    "semver": "7.8.6",
-    "socket.io-client": "4.8.4"
+    "semver": "7.8.6"
   },
   "devDependencies": {
     "@angular/build": "22.3.2",
@@ -63,7 +63,6 @@
     "date-fns": "4.4.0",
     "electron": "45.8.2",
     "esbuild": "0.28.2",
-    "firebase": "13.5.1",
     "http-server": "14.1.1",
     "joi": "18.3.2",
     "ngx-markdown": "22.1.1",

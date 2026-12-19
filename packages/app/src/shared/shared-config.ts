@@ -15,7 +15,6 @@ export const SharedConfig = (options: {
   isWeb?: boolean;
 }) => {
   const docsUrl = `${options.websiteUrl}docs/latest/`;
-  const proDocsUrl = `${options.websiteUrl}pro/docs/`;
 
   return {
     isWeb: options.isWeb,
@@ -30,15 +29,8 @@ export const SharedConfig = (options: {
     changelogMarkdownURL: `${options.websiteUrl}desktop-changelogs-markdown/`,
     releasePublicURL: `${options.websiteUrl}releases/`,
     docs: {
-      adminApi: `${docsUrl}admin-api/overview/`,
-      proDeploy: `${proDocsUrl}features/api-mock-deployments/`,
-      cloudDeployCliPull: `${options.websiteUrl}cloud/docs/api-mock-cloud-deployments/#self-host-with-the-cli`
+      adminApi: `${docsUrl}admin-api/overview/`
     },
-    // URLs should not be used directly in desktop app (but there is a redirection for the web app in user service). Instead use the flow methods in the user service
-    appAuthURL: `${options.websiteUrl}app-auth/`,
-    loginURL: `${options.websiteUrl}login/`,
-    accountUrl: `${options.websiteUrl}account/subscription/`,
-    accountAuthenticationUrl: `${options.websiteUrl}account/access-tokens/`,
     proPlansURL: `${options.websiteUrl}pro/`,
     maxPromptLength: 500,
     defaultMaxLogsPerEnvironment: defaultMaxTransactionLogs,
@@ -46,16 +38,6 @@ export const SharedConfig = (options: {
     defaultMainMenuSize: 150,
     defaultSecondaryMenuSize: 200,
     storageSaveDelay: 1000, // ms
-    fileReWatchDelay: 3000, // ms
-    firebaseConfig: {
-      apiKey: 'AIzaSyCIkzTtimLebXjf-gfCQ6iwCVFsYRhCRvs',
-      authDomain: 'mockoon-ba3e2.firebaseapp.com',
-      databaseURL: 'https://mockoon-ba3e2.firebaseio.com',
-      projectId: 'mockoon-ba3e2',
-      storageBucket: 'mockoon-ba3e2.appspot.com',
-      messagingSenderId: '902702764744',
-      appId: '1:902702764744:web:599e8dc8d6a1ef6542cbfd'
-    },
-    recaptchaSiteKey: '6LfhRCErAAAAACwFRV5bcqMtNylLhp764ZWXJB90'
+    fileReWatchDelay: 3000 // ms
   };
 };

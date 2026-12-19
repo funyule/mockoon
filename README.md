@@ -4,7 +4,7 @@ This repository is a separate project maintained by funyule. It keeps the mock A
 
 ## Requirements
 
-- Node.js 24.12 or newer
+- Node.js 24.15 or newer
 - npm
 - Docker, for the container image
 

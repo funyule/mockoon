@@ -15,13 +15,6 @@ import {
   NgbTooltipConfig,
   NgbTypeaheadConfig
 } from '@ng-bootstrap/ng-bootstrap';
-import { initializeApp } from 'firebase/app';
-import {
-  browserLocalPersistence,
-  connectAuthEmulator,
-  getAuth
-} from 'firebase/auth';
-import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 import { MARKED_OPTIONS, provideMarkdown, SANITIZE } from 'ngx-markdown';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { AppComponent } from 'src/renderer/app/app.component';
@@ -50,22 +43,6 @@ if (environment.production) {
 
 if (environment.web) {
   setCallbackApiUrl(new URL(window.location.href).searchParams.get('apiUrl'));
-}
-
-const firebaseApp = initializeApp(Config.firebaseConfig);
-const auth = getAuth(firebaseApp);
-auth.setPersistence(browserLocalPersistence);
-
-if (environment.useFirebaseEmulator) {
-  connectAuthEmulator(auth, 'http://localhost:9099', {
-    disableWarnings: true
-  });
-}
-
-const functions = getFunctions(firebaseApp);
-
-if (environment.useFirebaseEmulator) {
-  connectFunctionsEmulator(functions, 'localhost', 5001);
 }
 
 const bootstrap = () => {

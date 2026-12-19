@@ -42,9 +42,7 @@
       "args": [
         "start",
         "-d",
-        "cloud://1ef98be6-7f6c-4814-9ff8-a379ff27463b",
-        "--token",
-        "TOKEN",
+        "${workspaceFolder}/examples/demo.json",
         "--port",
         "3001"
       ]

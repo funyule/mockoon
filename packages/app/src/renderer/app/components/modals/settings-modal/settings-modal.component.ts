@@ -1,12 +1,5 @@
-import {
-  Component,
-  ElementRef,
-  effect,
-  inject,
-  signal,
-  viewChild
-} from '@angular/core';
-import { form, FormField, validateHttp } from '@angular/forms/signals';
+import { Component, effect, inject, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { IsEqual } from '@mockoon/commons';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { SvgComponent } from 'src/renderer/app/components/svg/svg.component';
@@ -21,7 +14,6 @@ import { Store } from 'src/renderer/app/stores/store';
 import { Config } from 'src/renderer/config';
 import { FileWatcherOptions, Settings } from 'src/shared/models/settings.model';
 import { SelectComponent } from '../../custom-form-elements/select.component';
-import { SpinnerComponent } from '../../spinner.component';
 
 @Component({
   selector: 'app-settings-modal',
@@ -33,8 +25,7 @@ import { SpinnerComponent } from '../../spinner.component';
     NgbTooltip,
     InputNumberDirective,
     SelectComponent,
-    FormField,
-    SpinnerComponent
+    FormField
   ]
 })
 export class SettingsModalComponent {
@@ -53,47 +44,7 @@ export class SettingsModalComponent {
   public isWeb = Config.isWeb;
   public proPlansURL = Config.proPlansURL;
   public maxLogsPerEnvironmentLimit = Config.maxLogsPerEnvironmentLimit;
-  private validatedApiUrls = new Set<string>();
-  private apiUrlInput = viewChild<ElementRef<HTMLInputElement>>('apiUrlInput');
-  public highlightSelfHosted = signal(false);
-  public settingsForm = form(
-    signal<Settings>(SettingsDefault),
-    (schemaPath) => {
-      validateHttp(schemaPath.apiUrl, {
-        debounce: 300,
-        request: ({ value }) => {
-          const apiUrl = value();
-
-          if (this.validatedApiUrls.has(apiUrl) || !apiUrl) {
-            return undefined;
-          }
-
-          // only validate the URL if it is valid
-          new URL(apiUrl);
-
-          return `${apiUrl}/health`;
-        },
-        onSuccess: (response: { status: 'ok' }, { value }) => {
-          if (response.status === 'ok') {
-            this.validatedApiUrls.add(value());
-
-            return null;
-          }
-
-          return {
-            kind: 'invalidApiUrl',
-            message:
-              'Self-hosted API URL is invalid. Please check the URL and try again.'
-          };
-        },
-        onError: () => ({
-          kind: 'invalidApiUrl',
-          message:
-            'Self-hosted API URL is invalid. Please check the URL and try again.'
-        })
-      });
-    }
-  );
+  public settingsForm = form(signal<Settings>(SettingsDefault));
 
   constructor() {
     effect(() => {
@@ -109,10 +60,5 @@ export class SettingsModalComponent {
 
   public close() {
     this.uiService.closeModal('settings');
-  }
-
-  public highlightSelfHostedSection() {
-    this.highlightSelfHosted.set(true);
-    setTimeout(() => this.apiUrlInput()?.nativeElement.focus());
   }
 }

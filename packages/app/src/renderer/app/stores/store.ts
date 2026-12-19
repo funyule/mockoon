@@ -1,6 +1,6 @@
 import { Service, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { DeployInstance, RemoteConfigData } from '@mockoon/cloud';
+import { DeployInstance, RemoteConfigData } from 'src/shared/cloud';
 import {
   Callback,
   DataBucket,

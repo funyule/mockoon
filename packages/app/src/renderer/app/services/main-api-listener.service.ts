@@ -6,7 +6,6 @@ import { EventsService } from 'src/renderer/app/services/events.service';
 import { MainApiService } from 'src/renderer/app/services/main-api.service';
 import { SettingsService } from 'src/renderer/app/services/settings.service';
 import { UIService } from 'src/renderer/app/services/ui.service';
-import { UserService } from 'src/renderer/app/services/user.service';
 import { Store } from 'src/renderer/app/stores/store';
 import { Config } from 'src/renderer/config';
 import { FileWatcherOptions } from 'src/shared/models/settings.model';
@@ -17,7 +16,6 @@ export class MainApiListenerService {
   private eventsService = inject(EventsService);
   private store = inject(Store);
   private zone = inject(NgZone);
-  private userService = inject(UserService);
   private uiService = inject(UIService);
   private mainApiService = inject(MainApiService);
   private settingsService = inject(SettingsService);
@@ -29,12 +27,6 @@ export class MainApiListenerService {
           this.eventsService.updateAvailable$.next(version);
         });
       });
-      this.mainApiService.receive('APP_AUTH_CALLBACK', (token) => {
-        this.zone.run(() => {
-          this.userService.authCallbackHandler(token).subscribe();
-        });
-      });
-
       // set listeners on main process messages
       this.mainApiService.receive('APP_MENU', (action) => {
         this.zone.run(async () => {
@@ -42,11 +34,6 @@ export class MainApiListenerService {
             case 'NEW_ENVIRONMENT':
               this.environmentsService
                 .addEnvironment({ setActive: true })
-                .subscribe();
-              break;
-            case 'NEW_CLOUD_ENVIRONMENT':
-              this.environmentsService
-                .addCloudEnvironment(null, true)
                 .subscribe();
               break;
             case 'NEW_ENVIRONMENT_CLIPBOARD':
@@ -103,11 +90,6 @@ export class MainApiListenerService {
         (action, parameters) => {
           this.zone.run(() => {
             switch (action) {
-              case 'auth':
-                this.userService
-                  .authCallbackHandler(parameters.token)
-                  .subscribe();
-                break;
               case 'load-environment':
                 this.environmentsService
                   .newEnvironmentFromURL(parameters.url)
@@ -150,8 +132,7 @@ export class MainApiListenerService {
         this.store.select('sync').pipe(distinctUntilChanged()),
         this.store
           .selectIsActiveEnvironmentEditable()
-          .pipe(distinctUntilChanged()),
-        this.settingsService.selectCanCreateCloudEnvironment()
+          .pipe(distinctUntilChanged())
       ])
         .pipe(
           tap(
@@ -160,11 +141,10 @@ export class MainApiListenerService {
               activeEnvironment,
               settings,
               sync,
-              isActiveEnvironmentEditable,
-              canCreateCloudEnvironment
+              isActiveEnvironmentEditable
             ]) => {
               this.mainApiService.send('APP_UPDATE_MENU_STATE', {
-                cloudEnabled: sync.status && canCreateCloudEnvironment,
+                cloudEnabled: false,
                 environmentsCount: environments.length,
                 hasActiveEnvironment: !!activeEnvironment,
                 isActiveEnvironmentCloud: activeEnvironment

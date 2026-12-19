@@ -40,7 +40,6 @@ import {
   EnvironmentDescriptor,
   Settings
 } from 'src/shared/models/settings.model';
-import { startAuthCallbackServer } from './auth';
 
 /**
  * Returns the user data path or the last saved saved/opened directory
@@ -107,10 +106,6 @@ export const initIPCListeners = (mainWindow: BrowserWindow) => {
 
   ipcMain.on('APP_SHOW_FOLDER', (event, name) => {
     showFolderInExplorer(name);
-  });
-
-  ipcMain.on('APP_AUTH', (event, loginURL?: string) => {
-    startAuthCallbackServer(loginURL);
   });
 
   ipcMain.on('APP_WRITE_CLIPBOARD', async (event, data) => {

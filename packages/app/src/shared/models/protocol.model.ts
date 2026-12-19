@@ -1,1 +1,1 @@
-export type ProtocolAction = 'auth' | 'load-environment';
+export type ProtocolAction = 'load-environment';

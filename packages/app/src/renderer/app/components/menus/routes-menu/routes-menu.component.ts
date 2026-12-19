@@ -14,7 +14,7 @@ import {
   UntypedFormBuilder,
   UntypedFormGroup
 } from '@angular/forms';
-import { DeployInstance } from '@mockoon/cloud';
+import { DeployInstance } from 'src/shared/cloud';
 import {
   Environment,
   Environments,
@@ -501,13 +501,6 @@ export class RoutesMenuComponent {
    */
   public addCRUDRoute() {
     this.environmentsService.addCRUDRoute('root');
-  }
-
-  /**
-   * Generate a new template
-   */
-  public addCRUDRouteTemplate() {
-    this.uiService.openModal('templates');
   }
 
   /**

@@ -1,4 +1,4 @@
-import { DeployRegions } from '@mockoon/cloud';
+import { DeployRegions } from 'src/shared/cloud';
 import { defaultEnvironmentVariablesPrefix } from '@mockoon/commons';
 import * as Joi from 'joi';
 import { Config } from 'src/renderer/config';

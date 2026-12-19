@@ -5,27 +5,20 @@ import {
   NgbModalRef
 } from '@ng-bootstrap/ng-bootstrap';
 import { BehaviorSubject, Observable, Subject, first } from 'rxjs';
-import { AuthModalComponent } from 'src/renderer/app/components/modals/auth-modal/auth-modal.component';
 import { ChangelogModalComponent } from 'src/renderer/app/components/modals/changelog-modal/changelog-modal.component';
 import { CommandPaletteModalComponent } from 'src/renderer/app/components/modals/command-palette-modal/command-palette-modal.component';
 import { ConfirmModalComponent } from 'src/renderer/app/components/modals/confirm-modal/confirm-modal.component';
-import { ConnectionModalComponent } from 'src/renderer/app/components/modals/connection-modal/connection-modal.component';
-import { DeployInstanceModalComponent } from 'src/renderer/app/components/modals/deploy-instance-modal/deploy-instance-modal.component';
 import { DuplicateModalComponent } from 'src/renderer/app/components/modals/duplicate-modal/duplicate-modal.component';
 import { EditorModalComponent } from 'src/renderer/app/components/modals/editor-modal/editor-modal.component';
 import { FeedbackModalComponent } from 'src/renderer/app/components/modals/feedback-modal/feedback-modal.component';
-import { ManageInstancesModalComponent } from 'src/renderer/app/components/modals/manage-instances-modal/manage-instances-modal.component';
 import { OpenapiImportModalComponent } from 'src/renderer/app/components/modals/openapi-import-modal/openapi-import-modal.component';
-import { SelfHostingInstructionsModalComponent } from 'src/renderer/app/components/modals/self-hosting-instructions-modal/self-hosting-instructions-modal.component';
 import { SettingsModalComponent } from 'src/renderer/app/components/modals/settings-modal/settings-modal.component';
-import { TemplatesModalComponent } from 'src/renderer/app/components/modals/templates-modal/templates-modal.component';
 import { WelcomeModalComponent } from 'src/renderer/app/components/modals/welcome-modal/welcome-modal.component';
 import { FocusableInputs } from 'src/renderer/app/enums/ui.enum';
 import { UIState } from 'src/renderer/app/models/store.model';
 import {
   ConfirmModalPayload,
   EditorModalPayload,
-  ManageInstancesModalPayload,
   OpenApiImportModalPayload
 } from 'src/renderer/app/models/ui.model';
 import { EventsService } from 'src/renderer/app/services/events.service';
@@ -52,36 +45,21 @@ const commonConfigs: Record<
 
 type ModalNames =
   | 'commandPalette'
-  | 'connection'
   | 'settings'
   | 'feedback'
   | 'changelog'
-  | 'templates'
   | 'duplicate_to_environment'
   | 'welcome'
-  | 'auth'
   | 'confirm'
-  | 'deploy'
   | 'editor'
-  | 'manageInstances'
-  | 'openApiImport'
-  | 'selfHostingInstructions';
+  | 'openApiImport';
 type ModalWithPayload = Extract<
   ModalNames,
-  | 'deploy'
-  | 'editor'
-  | 'manageInstances'
-  | 'confirm'
-  | 'openApiImport'
-  | 'selfHostingInstructions'
+  'editor' | 'confirm' | 'openApiImport'
 >;
 type ModalWithoutPayload = Exclude<
   ModalNames,
-  | 'deploy'
-  | 'editor'
-  | 'manageInstances'
-  | 'confirm'
-  | 'selfHostingInstructions'
+  'editor' | 'confirm' | 'openApiImport'
 >;
 
 @Service()
@@ -91,12 +69,9 @@ export class UIService {
   private ngbModal = inject(NgbModal);
 
   private modalsPayloads = {
-    deploy: new BehaviorSubject<string>(null),
     editor: new BehaviorSubject<EditorModalPayload>(null),
-    manageInstances: new BehaviorSubject<ManageInstancesModalPayload>(null),
     confirm: new BehaviorSubject<ConfirmModalPayload>(null),
-    openApiImport: new BehaviorSubject<OpenApiImportModalPayload>(null),
-    selfHostingInstructions: new BehaviorSubject<string>(null)
+    openApiImport: new BehaviorSubject<OpenApiImportModalPayload>(null)
   };
   private modals: Record<
     ModalNames,
@@ -120,10 +95,6 @@ export class UIService {
         backdropClass: 'modal-backdrop-transparent'
       }
     },
-    connection: {
-      component: ConnectionModalComponent,
-      options: commonConfigs.large
-    },
     settings: {
       component: SettingsModalComponent,
       options: commonConfigs.large
@@ -136,20 +107,12 @@ export class UIService {
       component: ChangelogModalComponent,
       options: commonConfigs.extraLarge
     },
-    templates: {
-      component: TemplatesModalComponent,
-      options: commonConfigs.large
-    },
     duplicate_to_environment: {
       component: DuplicateModalComponent,
       options: commonConfigs.medium
     },
     welcome: {
       component: WelcomeModalComponent,
-      options: commonConfigs.medium
-    },
-    auth: {
-      component: AuthModalComponent,
       options: commonConfigs.medium
     },
     confirm: {
@@ -159,10 +122,6 @@ export class UIService {
         backdrop: payload.cancelable === false ? 'static' : true,
         keyboard: payload.cancelable !== false
       })
-    },
-    deploy: {
-      component: DeployInstanceModalComponent,
-      options: commonConfigs.large
     },
     editor: {
       component: EditorModalComponent,
@@ -174,32 +133,18 @@ export class UIService {
         payload.mode === 'reimport'
           ? commonConfigs.extraLarge
           : commonConfigs.large
-    },
-    manageInstances: {
-      component: ManageInstancesModalComponent,
-      options: commonConfigs.extraLarge
-    },
-    selfHostingInstructions: {
-      component: SelfHostingInstructionsModalComponent,
-      options: commonConfigs.large
     }
   };
   private modalsInstances: Record<ModalNames, NgbModalRef> = {
     commandPalette: null,
-    connection: null,
     settings: null,
     feedback: null,
     changelog: null,
-    templates: null,
     duplicate_to_environment: null,
     welcome: null,
-    auth: null,
     confirm: null,
-    deploy: null,
     editor: null,
-    openApiImport: null,
-    manageInstances: null,
-    selfHostingInstructions: null
+    openApiImport: null
   };
 
   /**
@@ -247,14 +192,6 @@ export class UIService {
   public openModal(modalName: 'editor', payload: EditorModalPayload): void;
   public openModal(modalName: 'confirm', payload: ConfirmModalPayload): void;
   public openModal(
-    modalName: 'deploy' | 'selfHostingInstructions',
-    payload: string
-  ): void;
-  public openModal(
-    modalName: 'manageInstances',
-    payload: ManageInstancesModalPayload
-  ): void;
-  public openModal(
     modalName: 'openApiImport',
     payload: OpenApiImportModalPayload
   ): void;
@@ -262,9 +199,7 @@ export class UIService {
   public openModal(
     modalName: ModalNames,
     payload?:
-      | string
       | ConfirmModalPayload
-      | ManageInstancesModalPayload
       | EditorModalPayload
       | OpenApiImportModalPayload
       | never

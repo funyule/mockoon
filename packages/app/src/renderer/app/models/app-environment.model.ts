@@ -3,7 +3,6 @@ export type AppEnvironment = {
   web: boolean;
   ci: boolean;
   remoteConfig: string;
-  useFirebaseEmulator: boolean;
   websiteUrl: string;
   defaultApiUrl: string;
 };

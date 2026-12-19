@@ -4,7 +4,6 @@ export const environment: AppEnvironment = {
   production: false,
   web: true,
   remoteConfig: 'dev',
-  useFirebaseEmulator: true,
   ci: false,
   websiteUrl: 'http://localhost:3000/',
   defaultApiUrl: 'http://localhost:5003/'

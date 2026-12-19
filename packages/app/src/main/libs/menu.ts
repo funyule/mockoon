@@ -63,15 +63,6 @@ export const createMenu = (mainWindow: BrowserWindow): Menu => {
         },
         { type: 'separator' },
         {
-          id: 'MENU_NEW_CLOUD_ENVIRONMENT',
-          label: 'New remote environment',
-          accelerator: 'CmdOrCtrl+Shift+N',
-          click: () => {
-            mainWindow.webContents.send('APP_MENU', 'NEW_CLOUD_ENVIRONMENT');
-          }
-        },
-        { type: 'separator' },
-        {
           id: 'MENU_PREVIOUS_ENVIRONMENT',
           label: 'Select previous environment',
           accelerator: 'CmdOrCtrl+Up',
@@ -356,7 +347,6 @@ export const updateMenuState = (state: MenuStateUpdatePayload) => {
     ],
     state.environmentsCount > 0
   );
-  toggleMenuItems(['MENU_NEW_CLOUD_ENVIRONMENT'], state.cloudEnabled);
   toggleMenuItems(
     ['MENU_CLOSE_ENVIRONMENT'],
     state.hasActiveEnvironment && !state.isActiveEnvironmentCloud

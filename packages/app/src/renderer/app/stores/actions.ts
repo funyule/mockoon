@@ -3,7 +3,7 @@ import {
   RemoteConfigData,
   User,
   Workspace
-} from '@mockoon/cloud';
+} from 'src/shared/cloud';
 import {
   Callback,
   DataBucket,

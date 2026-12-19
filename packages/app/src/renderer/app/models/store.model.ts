@@ -4,7 +4,7 @@ import {
   SyncPresence,
   User,
   Workspace
-} from '@mockoon/cloud';
+} from 'src/shared/cloud';
 import {
   Environments,
   ProcessedDatabucketWithoutValue

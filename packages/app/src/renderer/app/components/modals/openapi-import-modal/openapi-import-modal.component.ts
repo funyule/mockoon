@@ -319,7 +319,7 @@ export class OpenapiImportModalComponent {
       return;
     }
 
-    this.import(modalPayload.cloud);
+    this.import(false);
   }
 
   public getPreviewPlan(reimportPreview: OpenApiReimportPreviewState | null) {

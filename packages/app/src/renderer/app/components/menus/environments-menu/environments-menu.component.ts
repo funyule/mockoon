@@ -12,21 +12,14 @@ import {
   DeployInstance,
   SyncDisconnectReasons,
   SyncErrors
-} from '@mockoon/cloud';
+} from 'src/shared/cloud';
 import {
   Environment,
   Environments,
   ReorderAction,
   ReorderableContainers
 } from '@mockoon/commons';
-import {
-  NgbCollapse,
-  NgbDropdown,
-  NgbDropdownItem,
-  NgbDropdownMenu,
-  NgbDropdownToggle,
-  NgbTooltip
-} from '@ng-bootstrap/ng-bootstrap';
+import { NgbCollapse, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { BehaviorSubject, Observable, combineLatest, merge, of } from 'rxjs';
 import {
   auditTime,
@@ -48,7 +41,6 @@ import {
 } from 'src/renderer/app/components/dropdown-menu/dropdown-menu.component';
 import { EditableElementComponent } from 'src/renderer/app/components/editable-element/editable-element.component';
 import { SvgComponent } from 'src/renderer/app/components/svg/svg.component';
-import { TeamPresenceComponent } from 'src/renderer/app/components/team-presence/team-presence.component';
 import { DraggableDirective } from 'src/renderer/app/directives/draggable.directive';
 import { DropzoneDirective } from 'src/renderer/app/directives/dropzone.directive';
 import { ResizeColumnDirective } from 'src/renderer/app/directives/resize-column.directive';
@@ -58,9 +50,7 @@ import { EnvironmentsStatuses } from 'src/renderer/app/models/store.model';
 import { EnvironmentsService } from 'src/renderer/app/services/environments.service';
 import { EventsService } from 'src/renderer/app/services/events.service';
 import { SettingsService } from 'src/renderer/app/services/settings.service';
-import { SyncService } from 'src/renderer/app/services/sync.service';
 import { UIService } from 'src/renderer/app/services/ui.service';
-import { UserService } from 'src/renderer/app/services/user.service';
 import { Store } from 'src/renderer/app/stores/store';
 import { Config } from 'src/renderer/config';
 import {
@@ -88,12 +78,7 @@ type dropdownMenuPayload = { environmentUuid: string; syncStatus: boolean };
     FormsModule,
     ReactiveFormsModule,
     EditableElementComponent,
-    TeamPresenceComponent,
-    AsyncPipe,
-    NgbDropdown,
-    NgbDropdownToggle,
-    NgbDropdownMenu,
-    NgbDropdownItem
+    AsyncPipe
   ]
 })
 export class EnvironmentsMenuComponent {
@@ -102,9 +87,7 @@ export class EnvironmentsMenuComponent {
   private store = inject(Store);
   private eventsService = inject(EventsService);
   private settingsService = inject(SettingsService);
-  private syncService = inject(SyncService);
   private uiService = inject(UIService);
-  private userService = inject(UserService);
 
   public activeEnvironment$: Observable<Environment>;
   public environments$: Observable<Environments>;
@@ -217,37 +200,15 @@ export class EnvironmentsMenuComponent {
   };
   public commonDropdownMenuItems: DropdownMenuItem[] = [
     {
-      label: this.isWeb ? 'Duplicate' : 'Duplicate to remote',
-      icon: this.isWeb ? 'content_copy' : 'cloud',
+      label: 'Duplicate',
+      icon: 'content_copy',
       twoSteps: false,
-      disabled$: () =>
-        combineLatest([
-          this.store.selectIsCloudEditable(),
-          this.settingsService.selectCanCreateCloudEnvironment()
-        ]).pipe(
-          map(
-            ([isEditable, canCreateCloudEnvironment]) =>
-              !isEditable || !canCreateCloudEnvironment
-          )
-        ),
       action: ({ environmentUuid }: dropdownMenuPayload) => {
-        this.environmentsService.duplicateToCloud(environmentUuid).subscribe();
+        this.environmentsService
+          .duplicateEnvironment(environmentUuid)
+          .subscribe();
       }
-    },
-    ...(this.isWeb
-      ? []
-      : [
-          {
-            label: 'Duplicate to local',
-            icon: 'content_copy',
-            twoSteps: false,
-            action: ({ environmentUuid }: dropdownMenuPayload) => {
-              this.environmentsService
-                .duplicateEnvironment(environmentUuid)
-                .subscribe();
-            }
-          }
-        ])
+    }
   ];
   public copyConfigurationDropdownMenuItems: DropdownMenuItem = {
     label: "Copy configuration to clipboard (Mockoon's JSON format)",
@@ -344,28 +305,7 @@ export class EnvironmentsMenuComponent {
         ]).pipe(
           map(([user, sync]) => !user || user?.plan === 'FREE' || !sync?.status)
         ),
-      action: ({ environmentUuid }: dropdownMenuPayload) => {
-        this.uiService.openModal('deploy', environmentUuid);
-      }
-    },
-    {
-      label: 'Self-host with CLI',
-      icon: 'code',
-      twoSteps: false,
-      disabled$: () =>
-        this.store
-          .select('user')
-          .pipe(
-            map(
-              (user) => !user || user?.plan === 'FREE' || user?.plan === 'SOLO'
-            )
-          ),
-      hidden$: () => this.settingsService.selectIsSelfHosted(),
-      disabledLabel$: () =>
-        of('Self-host with CLI (Team and Enterprise plans only)'),
-      action: ({ environmentUuid }: dropdownMenuPayload) => {
-        this.uiService.openModal('selfHostingInstructions', environmentUuid);
-      }
+      action: () => undefined
     },
     this.copyConfigurationDropdownMenuItems,
     {
@@ -378,7 +318,7 @@ export class EnvironmentsMenuComponent {
           .pipe(map((isEditable) => !isEditable)),
       action: ({ environmentUuid }: dropdownMenuPayload) => {
         this.uiService.openModal('openApiImport', {
-          cloud: true,
+          cloud: false,
           mode: 'reimport',
           environmentUuid
         });
@@ -478,7 +418,7 @@ export class EnvironmentsMenuComponent {
       action: () => {
         this.uiService.openModal('openApiImport', {
           mode: 'import',
-          cloud: true
+          cloud: false
         });
       },
       disabled$: () => this.cannotCreateCloudEnv$
@@ -656,19 +596,11 @@ export class EnvironmentsMenuComponent {
 
     this.categories = [
       {
-        id: 'cloud',
-        label: 'Remote',
-        collapsed: false
-      }
-    ];
-
-    if (!this.isWeb) {
-      this.categories.push({
         id: 'local',
         label: 'Local',
         collapsed: false
-      });
-    }
+      }
+    ];
 
     this.instanceUrls$ = combineLatest([
       this.store.select('environments'),
@@ -798,20 +730,6 @@ export class EnvironmentsMenuComponent {
    */
   public selectEnvironment(environmentUUID: string) {
     this.environmentsService.setActiveEnvironment(environmentUUID);
-  }
-
-  public cloudReconnect() {
-    this.syncService.reconnect();
-  }
-
-  public login(event: MouseEvent) {
-    event.preventDefault();
-
-    this.userService.startLoginFlow();
-  }
-
-  public openManageInstancesModal() {
-    this.uiService.openModal('manageInstances', { refresh: true });
   }
 
   public copyUrlToClipboard(

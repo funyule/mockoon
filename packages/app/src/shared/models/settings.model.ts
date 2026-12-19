@@ -1,4 +1,4 @@
-import { DeployRegions } from '@mockoon/cloud';
+import { DeployRegions } from 'src/shared/cloud';
 import { FakerAvailableLocales } from '@mockoon/commons';
 
 export type EnvironmentDescriptor = {
