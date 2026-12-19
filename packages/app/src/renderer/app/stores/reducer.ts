@@ -39,7 +39,6 @@ import {
   responseTabForcedNavigation,
   updateEditorAutocomplete
 } from 'src/renderer/app/stores/reducer-utils';
-import { Config } from 'src/renderer/config';
 import { EnvironmentDescriptor } from 'src/shared/models/settings.model';
 
 export type ReducerDirectionType = 'next' | 'previous';
@@ -51,154 +50,6 @@ export const environmentReducer = (
   let newState: StoreType;
 
   switch (action.type) {
-    case ActionTypes.CONVERT_ENVIRONMENT_TO_LOCAL: {
-      newState = {
-        ...state,
-        settings: {
-          ...state.settings,
-          environments: state.settings.environments.map((environment) => {
-            if (environment.uuid === action.environmentUuid) {
-              return {
-                ...environment,
-                cloud: false
-              };
-            }
-
-            return environment;
-          })
-        }
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_USER: {
-      newState = {
-        ...state,
-        user:
-          action.properties === null
-            ? null
-            : { ...state.user, ...action.properties }
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_SYNC: {
-      newState = {
-        ...state,
-        sync: { ...state.sync, ...action.properties }
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_DEPLOY_INSTANCES: {
-      const activeInstanceUuids = new Set(
-        action.instances.map((instance) => instance.environmentUuid)
-      );
-
-      newState = {
-        ...state,
-        deployInstances: [...action.instances],
-        // only update the env status on web
-        environmentsStatus: Config.isWeb
-          ? Object.keys(state.environmentsStatus).reduce(
-              (environmentStatuses, environmentUuid) => {
-                environmentStatuses[environmentUuid] = {
-                  ...state.environmentsStatus[environmentUuid],
-                  running: activeInstanceUuids.has(environmentUuid)
-                };
-
-                return environmentStatuses;
-              },
-              {}
-            )
-          : state.environmentsStatus
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_WORKSPACES: {
-      newState = {
-        ...state,
-        workspaces: [...action.workspaces]
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_ENVIRONMENT_WORKSPACE_IDS: {
-      newState = {
-        ...state,
-        environmentWorkspaceIds: { ...action.environmentWorkspaceIds }
-      };
-      break;
-    }
-
-    case ActionTypes.ADD_DEPLOY_INSTANCE: {
-      newState = {
-        ...state,
-        deployInstances: [action.instance, ...state.deployInstances],
-        // only update the env status on desktop
-        environmentsStatus: Config.isWeb
-          ? {
-              ...state.environmentsStatus,
-              [action.instance.environmentUuid]: {
-                running: true,
-                needRestart: false,
-                redeploying: false
-              }
-            }
-          : state.environmentsStatus
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_DEPLOY_INSTANCE: {
-      const newDeployInstances = state.deployInstances.map((instance) => {
-        if (instance.environmentUuid === action.environmentUuid) {
-          return { ...instance, ...action.properties };
-        }
-
-        return instance;
-      });
-
-      newState = {
-        ...state,
-        deployInstances: newDeployInstances,
-        // only update the env status on desktop
-        environmentsStatus: Config.isWeb
-          ? {
-              ...state.environmentsStatus,
-              [action.environmentUuid]: {
-                running: true,
-                needRestart: false,
-                redeploying: false
-              }
-            }
-          : state.environmentsStatus
-      };
-      break;
-    }
-
-    case ActionTypes.REMOVE_DEPLOY_INSTANCE: {
-      newState = {
-        ...state,
-        deployInstances: state.deployInstances.filter(
-          (instance) => instance.environmentUuid !== action.environmentUuid
-        ),
-        // only update the env status on desktop
-        environmentsStatus: Config.isWeb
-          ? {
-              ...state.environmentsStatus,
-              [action.environmentUuid]: {
-                running: false,
-                needRestart: false,
-                redeploying: false
-              }
-            }
-          : state.environmentsStatus
-      };
-      break;
-    }
-
     case ActionTypes.SET_ACTIVE_TAB: {
       newState = {
         ...state,
@@ -235,14 +86,6 @@ export const environmentReducer = (
       break;
     }
 
-    case ActionTypes.SET_ACTIVE_TEMPLATES_TAB: {
-      newState = {
-        ...state,
-        activeTemplatesTab: action.activeTab
-      };
-      break;
-    }
-
     case ActionTypes.SET_ACTIVE_ENVIRONMENT: {
       if (action.environmentUUID !== state.activeEnvironmentUUID) {
         const activeEnvironment = action.environmentUUID
@@ -275,8 +118,7 @@ export const environmentReducer = (
           filters: {
             ...state.filters,
             routes: '',
-            templates: '',
-            databuckets: '',
+              databuckets: '',
             callbacks: '',
             logs: '',
             routeResponses: ''
@@ -337,7 +179,6 @@ export const environmentReducer = (
         filters: {
           ...state.filters,
           routes: '',
-          templates: '',
           databuckets: '',
           callbacks: '',
           logs: '',
@@ -650,7 +491,6 @@ export const environmentReducer = (
           ...state.filters,
           routes: '',
           databuckets: '',
-          templates: '',
           callbacks: '',
           logs: '',
           routeResponses: ''
@@ -659,13 +499,6 @@ export const environmentReducer = (
           ...state.duplicatedRoutes,
           [newEnvironment.uuid]: listDuplicatedRouteUuids(newEnvironment)
         },
-        environmentWorkspaceIds:
-          action.workspaceId === undefined
-            ? state.environmentWorkspaceIds
-            : {
-                ...state.environmentWorkspaceIds,
-                [newEnvironment.uuid]: action.workspaceId
-              },
         settings: newSettings
       };
       break;
@@ -693,7 +526,6 @@ export const environmentReducer = (
         filters: {
           ...state.filters,
           routes: '',
-          templates: '',
           routeResponses: '',
           databuckets: '',
           callbacks: '',
@@ -1143,8 +975,7 @@ export const environmentReducer = (
               ...uiUpdate.filters,
               routes: '',
               databuckets: '',
-              templates: '',
-              callbacks: '',
+                  callbacks: '',
               logs: '',
               routeResponses: ''
             }
@@ -1250,8 +1081,7 @@ export const environmentReducer = (
               ...uiUpdate.filters,
               routes: '',
               databuckets: '',
-              templates: '',
-              callbacks: '',
+                  callbacks: '',
               routeResponses: '',
               logs: ''
             }
@@ -1359,8 +1189,7 @@ export const environmentReducer = (
             filters: {
               ...uiUpdate.filters,
               routes: '',
-              templates: '',
-              callbacks: '',
+                  callbacks: '',
               routeResponses: '',
               logs: ''
             }
@@ -1683,14 +1512,6 @@ export const environmentReducer = (
       newState = {
         ...state,
         feedback: action.feedback
-      };
-      break;
-    }
-
-    case ActionTypes.UPDATE_REMOTE_CONFIG: {
-      newState = {
-        ...state,
-        remoteConfig: { ...state.remoteConfig, ...action.properties }
       };
       break;
     }

@@ -5,8 +5,6 @@ import { argv } from 'process';
 import { parseProtocolArgs } from 'src/main/libs/custom-protocol';
 import { createMenu } from 'src/main/libs/menu';
 import { getRuntimeArg } from 'src/main/libs/runtime-args';
-import { checkForUpdate } from 'src/main/libs/update';
-
 declare const IS_DEV: boolean;
 
 // store URL received in open-url event when app is closed (macos only)
@@ -76,8 +74,6 @@ export const initMainWindow = () => {
   // when main page finished loading, show the main window
   mainWindow.webContents.on('dom-ready', () => {
     showMainWindow(mainWindowState);
-
-    checkForUpdate(mainWindow);
   });
 
   mainWindow.loadFile(`${__dirname}/renderer/index.html`);

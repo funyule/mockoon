@@ -26,11 +26,9 @@ const commonOptions = {
     IS_DEV: isDev ? 'true' : 'false',
     IS_TESTING: isTesting ? 'true' : 'false',
     WEBSITE_URL: JSON.stringify(
-      isDev ? 'http://localhost:3000/' : 'https://mockoon.com/'
+      isDev ? 'http://localhost:3000/' : 'https://github.com/funyule/mockoon/'
     ),
-    DEFAULT_API_URL: JSON.stringify(
-      isDev ? 'http://localhost:5003/' : 'https://api.mockoon.com/'
-    )
+    DEFAULT_API_URL: JSON.stringify(isDev ? 'http://localhost:5003/' : '')
   },
   logLevel: 'info'
 };

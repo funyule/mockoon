@@ -2,7 +2,6 @@ import { NgZone, Service, inject } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { distinctUntilChanged, tap } from 'rxjs/operators';
 import { EnvironmentsService } from 'src/renderer/app/services/environments.service';
-import { EventsService } from 'src/renderer/app/services/events.service';
 import { MainApiService } from 'src/renderer/app/services/main-api.service';
 import { SettingsService } from 'src/renderer/app/services/settings.service';
 import { UIService } from 'src/renderer/app/services/ui.service';
@@ -13,7 +12,6 @@ import { FileWatcherOptions } from 'src/shared/models/settings.model';
 @Service()
 export class MainApiListenerService {
   private environmentsService = inject(EnvironmentsService);
-  private eventsService = inject(EventsService);
   private store = inject(Store);
   private zone = inject(NgZone);
   private uiService = inject(UIService);
@@ -22,11 +20,6 @@ export class MainApiListenerService {
 
   public init() {
     if (!Config.isWeb) {
-      this.mainApiService.receive('APP_UPDATE_AVAILABLE', (version) => {
-        this.zone.run(() => {
-          this.eventsService.updateAvailable$.next(version);
-        });
-      });
       // set listeners on main process messages
       this.mainApiService.receive('APP_MENU', (action) => {
         this.zone.run(async () => {
@@ -129,7 +122,6 @@ export class MainApiListenerService {
         this.store.select('environments').pipe(distinctUntilChanged()),
         this.store.selectActiveEnvironment().pipe(distinctUntilChanged()),
         this.store.select('settings').pipe(distinctUntilChanged()),
-        this.store.select('sync').pipe(distinctUntilChanged()),
         this.store
           .selectIsActiveEnvironmentEditable()
           .pipe(distinctUntilChanged())
@@ -140,7 +132,6 @@ export class MainApiListenerService {
               environments,
               activeEnvironment,
               settings,
-              sync,
               isActiveEnvironmentEditable
             ]) => {
               this.mainApiService.send('APP_UPDATE_MENU_STATE', {

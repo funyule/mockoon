@@ -1,10 +1,8 @@
 @let activeEnvironment = activeEnvironment$ | async;
-@let environments =
-  { local: environments$ | async, cloud: cloudEnvironments$ | async };
+@let environments = { local: environments$ | async };
 @let environmentsStatus = environmentsStatus$ | async;
 @let categories = categories$ | async;
 @let settings = settings$ | async;
-@let instances = instances$ | async;
 @let localDropdownMenuItems = localDropdownMenuItems$ | async;
 @let instanceUrls = instanceUrls$ | async;
 @let dragEnabled = dragEnabled$ | async;
@@ -209,12 +207,7 @@
                   <span
                     class="text-truncate pe-1"
                     (click)="
-                      copyUrlToClipboard(
-                        environment,
-                        instances[environment.uuid],
-                        'localUrl',
-                        $event
-                      )
+                      copyUrlToClipboard(environment, $event)
                     "
                     ngbTooltip="Click to copy"
                   >
@@ -227,11 +220,7 @@
             >
               <app-dropdown-menu
                 [idPrefix]="'environment-' + environment.uuid"
-                [items]="
-                  isCloud
-                    ? cloudEnvironmentDropdownMenuItems
-                    : localEnvironmentDropdownMenuItems
-                "
+                [items]="localEnvironmentDropdownMenuItems"
                 [payload]="{
                   environmentUuid: environment.uuid
                 }"

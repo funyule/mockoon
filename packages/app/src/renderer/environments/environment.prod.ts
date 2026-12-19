@@ -5,6 +5,6 @@ export const environment: AppEnvironment = {
   web: false,
   remoteConfig: 'prod',
   ci: false,
-  websiteUrl: 'https://mockoon.com/',
-  defaultApiUrl: 'https://api.mockoon.com/'
+  websiteUrl: 'https://github.com/funyule/mockoon/',
+  defaultApiUrl: ''
 };

@@ -219,22 +219,6 @@ export class SettingsService {
     );
   }
 
-  public canCreateCloudEnvironment(): boolean {
-    return !this.getIsSelfHosted() || this.store.get('workspaces').length > 0;
-  }
-
-  public selectCanCreateCloudEnvironment(): Observable<boolean> {
-    return combineLatest([
-      this.selectIsSelfHosted(),
-      this.store.select('workspaces')
-    ]).pipe(
-      map(
-        ([isSelfHosted, workspaces]) => !isSelfHosted || workspaces.length > 0
-      ),
-      distinctUntilChanged()
-    );
-  }
-
   /**
    * Remove disabled routes from settings when they are not existing anymore
    *

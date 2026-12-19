@@ -22,31 +22,12 @@ export class DuplicateModalComponent {
     this.store.select('activeEnvironmentUUID').pipe(filter((uuid) => !!uuid)),
     this.store
       .select('environments')
-      .pipe(filter((environments) => !!environments)),
-    this.store.select('settings').pipe(
-      filter((settings) => !!settings),
-      map((settings) => settings.environments)
-    ),
-    this.store.selectIsCloudEditable()
+      .pipe(filter((environments) => !!environments))
   ]).pipe(
-    map(
-      ([
-        activeEnvironmentUuid,
-        environments,
-        envDescriptors,
-        isCloudEditable
-      ]) =>
-        // exclude source environment, and cloud envs if not editable
-        environments.filter(
-          (environment: Environment) =>
-            environment.uuid !== activeEnvironmentUuid &&
-            !envDescriptors.find(
-              (envDescriptor) =>
-                envDescriptor.uuid === environment.uuid &&
-                envDescriptor.cloud &&
-                !isCloudEditable
-            )
-        )
+    map(([activeEnvironmentUuid, environments]) =>
+      environments.filter(
+        (environment: Environment) => environment.uuid !== activeEnvironmentUuid
+      )
     )
   );
   public entityDuplicationState$ = this.store

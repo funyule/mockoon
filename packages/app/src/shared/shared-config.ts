@@ -24,8 +24,6 @@ export const SharedConfig = (options: {
     },
     websiteUrl: options.websiteUrl,
     defaultApiUrl: options.defaultApiUrl,
-    githubBinaryURL: 'https://github.com/mockoon/mockoon/releases/download/',
-    latestReleaseDataURL: `${options.defaultApiUrl}releases/desktop/stable.json`,
     changelogMarkdownURL: `${options.websiteUrl}desktop-changelogs-markdown/`,
     releasePublicURL: `${options.websiteUrl}releases/`,
     docs: {

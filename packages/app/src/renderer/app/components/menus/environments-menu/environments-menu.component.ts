@@ -9,11 +9,6 @@ import {
   UntypedFormGroup
 } from '@angular/forms';
 import {
-  DeployInstance,
-  SyncDisconnectReasons,
-  SyncErrors
-} from 'src/shared/cloud';
-import {
   Environment,
   Environments,
   ReorderAction,
@@ -59,7 +54,7 @@ import {
   Settings
 } from 'src/shared/models/settings.model';
 
-type dropdownMenuPayload = { environmentUuid: string; syncStatus: boolean };
+type dropdownMenuPayload = { environmentUuid: string };
 
 @Component({
   selector: 'app-environments-menu',
@@ -91,7 +86,6 @@ export class EnvironmentsMenuComponent {
 
   public activeEnvironment$: Observable<Environment>;
   public environments$: Observable<Environments>;
-  public cloudEnvironments$: Observable<Environments>;
   public instanceUrls$: Observable<
     Record<string, { webUrl: string; localUrl: string }>
   >;
@@ -108,91 +102,10 @@ export class EnvironmentsMenuComponent {
     map(([isEditable, manualDragEnabled]) => isEditable && manualDragEnabled)
   );
   public logsRecording$ = this.eventsService.logsRecording$;
-  public user$ = this.store.select('user');
-  public sync$ = this.store.select('sync');
-  public remoteBanner$ = combineLatest([
-    this.user$,
-    this.sync$,
-    this.store.select('workspaces'),
-    this.settingsService.selectIsSelfHosted()
-  ]).pipe(
-    map(([user, sync, workspaces, isSelfHosted]) => {
-      if (!user || user.plan === 'FREE' || !sync.status) {
-        const reason = sync.offlineReason
-          ? this.offlineReasonsLabels[sync.offlineReason]
-          : !user
-            ? 'not logged in.'
-            : user.plan === 'FREE'
-              ? 'free plan.'
-              : 'please check your internet connection and credentials.';
-
-        return {
-          message: `Disconnected: ${reason}`,
-          lastDisconnectedAt: sync.lastDisconnectedAt
-        };
-      }
-
-      return {
-        message:
-          isSelfHosted && workspaces.length === 0
-            ? 'You do not have access to any workspace. Ask your team owner to add you to one.'
-            : null,
-        lastDisconnectedAt: null
-      };
-    }),
-    distinctUntilChanged(
-      (previous, current) =>
-        previous.message === current.message &&
-        previous.lastDisconnectedAt === current.lastDisconnectedAt
-    ),
-    auditTime(0),
-    switchMap(({ message, lastDisconnectedAt }) => {
-      if (!message) {
-        return of(null);
-      }
-
-      const elapsed =
-        lastDisconnectedAt === null ? 0 : Date.now() - lastDisconnectedAt;
-
-      return of(message).pipe(delay(Math.max(0, 6000 - elapsed)));
-    }),
-    startWith(null)
-  );
   public categories$: Observable<typeof this.categories>;
-  public proPlansURL = Config.proPlansURL;
-  public isCloudEnabled$: Observable<boolean>;
-  public isConnected$ = this.user$.pipe(map((user) => !!user));
-  public syncAlert$: Observable<string>;
   public clearRecentLocalEnvironmentsConfirm$ = new TimedBoolean();
   public isWeb = Config.isWeb;
   public window = window;
-  public deployInstances$ = this.store.select('deployInstances');
-  public workspaceMenu$ = combineLatest([
-    this.store.select('workspaces'),
-    this.store.select('environmentWorkspaceIds'),
-    this.store.select('settings').pipe(
-      filter(Boolean),
-      map((settings) => settings.workspaceFilterId),
-      distinctUntilChanged()
-    )
-  ]).pipe(
-    map(([workspaces, environmentWorkspaceIds, selectedWorkspaceId]) => {
-      const selectedWorkspace = workspaces.find(
-        ({ id }) => id === selectedWorkspaceId
-      );
-
-      return {
-        workspaces,
-        environmentWorkspaceIds,
-        workspacesById: Object.fromEntries(
-          workspaces.map((workspace) => [workspace.id, workspace])
-        ),
-        selectedWorkspaceId: selectedWorkspace?.id ?? null,
-        selectedWorkspace,
-        multiple: workspaces.length > 1
-      };
-    })
-  );
   public buildApiUrl = buildApiUrl;
   public alertLabels = {
     VERSION_TOO_OLD_WARNING:
@@ -264,178 +177,7 @@ export class EnvironmentsMenuComponent {
       }
     }
   ];
-  private hasDeployment$ = (environmentUuid: string) =>
-    this.store.select('deployInstances').pipe(
-      map((deployInstances) => {
-        return deployInstances.find(
-          (instance) => instance.environmentUuid === environmentUuid
-        );
-      })
-    );
-  public cloudEnvironmentDropdownMenuItems: (
-    DropdownMenuItem | DropdownMenuSeparator
-  )[] = [
-    ...this.commonDropdownMenuItems,
-    {
-      label: ({ environmentUuid }: dropdownMenuPayload) =>
-        this.hasDeployment$(environmentUuid).pipe(
-          map((hasDeployment) => {
-            if (hasDeployment) {
-              return 'Manage deployment';
-            }
-
-            return 'Deploy';
-          })
-        ),
-      icon: ({ environmentUuid }: dropdownMenuPayload) =>
-        this.hasDeployment$(environmentUuid).pipe(
-          map((hasDeployment) => {
-            if (hasDeployment) {
-              return 'server_settings';
-            }
-
-            return 'backup';
-          })
-        ),
-      twoSteps: false,
-      disabled$: () =>
-        combineLatest([
-          this.store.select('user'),
-          this.store.select('sync')
-        ]).pipe(
-          map(([user, sync]) => !user || user?.plan === 'FREE' || !sync?.status)
-        ),
-      action: () => undefined
-    },
-    this.copyConfigurationDropdownMenuItems,
-    {
-      label: 'Reimport from OpenAPI/Swagger',
-      icon: 'description',
-      twoSteps: false,
-      disabled$: () =>
-        this.store
-          .selectIsCloudEditable()
-          .pipe(map((isEditable) => !isEditable)),
-      action: ({ environmentUuid }: dropdownMenuPayload) => {
-        this.uiService.openModal('openApiImport', {
-          cloud: false,
-          mode: 'reimport',
-          environmentUuid
-        });
-      }
-    },
-    ...(this.isWeb
-      ? []
-      : [
-          { separator: true },
-          {
-            label: 'Show local backup data file in explorer/finder',
-            icon: 'folder',
-            twoSteps: false,
-            action: ({ environmentUuid }: dropdownMenuPayload) => {
-              this.environmentsService.showEnvironmentFileInFolder(
-                environmentUuid
-              );
-            }
-          },
-          {
-            label: 'Delete from remote and convert to local',
-            icon: 'cloud_remove',
-            twoSteps: false,
-            disabled$: () =>
-              this.store
-                .selectIsCloudEditable()
-                .pipe(map((isEditable) => !isEditable)),
-            action: ({ environmentUuid }: dropdownMenuPayload) => {
-              this.environmentsService
-                .convertCloudToLocal(environmentUuid)
-                .subscribe();
-            }
-          }
-        ]),
-    {
-      label: this.isWeb ? 'Delete' : 'Delete from remote and close',
-      icon: this.isWeb ? 'delete' : 'cloud_remove',
-      twoSteps: false,
-      disabled$: () =>
-        this.store
-          .selectIsCloudEditable()
-          .pipe(map((isEditable) => !isEditable)),
-      action: ({ environmentUuid }: dropdownMenuPayload) => {
-        this.environmentsService.deleteFromCloud(environmentUuid).subscribe();
-      }
-    }
-  ];
-  public instances$ = this.store.select('deployInstances').pipe(
-    map((deployInstances) =>
-      deployInstances.reduce((instances, instance) => {
-        instances[instance.environmentUuid] = instance;
-
-        return instances;
-      }, {})
-    )
-  );
-  private cannotCreateCloudEnv$ = combineLatest([
-    this.sync$.pipe(map((sync) => !sync?.status)),
-    this.store.selectIsQuotaReached(),
-    this.settingsService.selectCanCreateCloudEnvironment()
-  ]).pipe(
-    map(
-      ([isOffline, isQuotaReached, canCreate]) =>
-        isOffline || isQuotaReached || !canCreate
-    )
-  );
-
-  public cloudDropdownMenuItems: DropdownMenuElement[] = [
-    {
-      label: 'New remote environment',
-      icon: 'cloud_add',
-      twoSteps: false,
-      action: () => {
-        this.environmentsService.addCloudEnvironment(null, true).subscribe();
-      },
-      disabled$: () => this.cannotCreateCloudEnv$
-    },
-    ...(!this.isWeb
-      ? [
-          {
-            label: 'New remote environment from local file',
-            icon: 'folder_open',
-            twoSteps: false,
-            action: () => {
-              this.environmentsService
-                .addCloudEnvironmentFromLocalFile()
-                .subscribe();
-            },
-            disabled$: () => this.cannotCreateCloudEnv$
-          }
-        ]
-      : []),
-    {
-      label: 'New remote environment from OpenAPI/Swagger',
-      icon: 'description',
-      twoSteps: false,
-      action: () => {
-        this.uiService.openModal('openApiImport', {
-          mode: 'import',
-          cloud: false
-        });
-      },
-      disabled$: () => this.cannotCreateCloudEnv$
-    }
-  ];
   public localDropdownMenuItems$: Observable<DropdownMenuElement[]>;
-  public offlineReasonsLabels = {
-    [SyncErrors.TOO_MANY_DEVICES]:
-      'too many devices connected. Close another web or desktop session and try reconnecting.',
-    [SyncErrors.VERSION_TOO_OLD]:
-      'your Mockoon version is too old, please update.',
-    [SyncDisconnectReasons.ROOM_INCOMPATIBLE_VERSION]:
-      'your sync space was updated and is not compatible with your current version of Mockoon, please update.',
-    [SyncDisconnectReasons.LICENSE_EXPIRED]:
-      'your Mockoon Pro license has expired.'
-  };
-
   private localDropdownMenuStaticItems: DropdownMenuElement[] = [
     {
       label: 'New local environment',
@@ -546,25 +288,6 @@ export class EnvironmentsMenuComponent {
         )
       )
     );
-    this.cloudEnvironments$ = combineLatest([
-      this.store.select('environments').pipe(distinctUntilChanged()),
-      this.settings$,
-      this.workspaceMenu$
-    ]).pipe(
-      map(([environments, settings, workspaceMenu]) =>
-        environments.filter(
-          (environment) =>
-            settings.environments.find(
-              (settingEnvironment) =>
-                settingEnvironment.uuid === environment.uuid &&
-                settingEnvironment.cloud
-            ) &&
-            (workspaceMenu.selectedWorkspaceId === null ||
-              workspaceMenu.environmentWorkspaceIds[environment.uuid] ===
-                workspaceMenu.selectedWorkspaceId)
-        )
-      )
-    );
     this.environmentsStatus$ = this.store.select('environmentsStatus');
     this.categories$ = this.settings$.pipe(
       map((settings) => {
@@ -580,20 +303,6 @@ export class EnvironmentsMenuComponent {
         }));
       })
     );
-    this.syncAlert$ = this.sync$.pipe(
-      map((sync) => {
-        // if we have an alert from the server, display it
-        if (sync.alert) {
-          return sync.alert;
-        }
-
-        return null;
-      })
-    );
-    this.isCloudEnabled$ = this.user$.pipe(
-      map((user) => user && user.plan !== 'FREE')
-    );
-
     this.categories = [
       {
         id: 'local',
@@ -602,20 +311,11 @@ export class EnvironmentsMenuComponent {
       }
     ];
 
-    this.instanceUrls$ = combineLatest([
-      this.store.select('environments'),
-      this.store.select('deployInstances')
-    ]).pipe(
-      map(([environments, deployInstances]) => {
+    this.instanceUrls$ = this.store.select('environments').pipe(
+      map((environments) => {
         return environments.reduce((instanceUrls, environment) => {
-          const instance = deployInstances.find(
-            (deployInstance) =>
-              deployInstance.environmentUuid === environment.uuid
-          );
-
           instanceUrls[environment.uuid] = buildApiUrl({
-            environment,
-            instance
+            environment
           });
 
           return instanceUrls;
@@ -680,10 +380,6 @@ export class EnvironmentsMenuComponent {
     this.manualDragEnabled$.next(enable);
   }
 
-  public filterByWorkspace(workspaceId: number | null) {
-    this.settingsService.updateSettings({ workspaceFilterId: workspaceId });
-  }
-
   /**
    * Callback called when reordering environments
    *
@@ -732,21 +428,15 @@ export class EnvironmentsMenuComponent {
     this.environmentsService.setActiveEnvironment(environmentUUID);
   }
 
-  public copyUrlToClipboard(
-    environment: Environment,
-    instance: DeployInstance,
-    urlName: 'webUrl' | 'localUrl',
-    event: MouseEvent
-  ) {
+  public copyUrlToClipboard(environment: Environment, event: MouseEvent) {
     event.stopPropagation();
 
     const urls = buildApiUrl({
       environment,
-      instance,
       includeProtocol: true,
       includePrefix: true
     });
 
-    navigator.clipboard.writeText(urls[urlName]);
+    navigator.clipboard.writeText(urls.localUrl);
   }
 }

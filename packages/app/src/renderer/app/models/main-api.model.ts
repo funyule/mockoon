@@ -78,7 +78,7 @@ export interface MainAPIModel {
 
   send(channel: 'APP_UPDATE_MENU_STATE', state: MenuStateUpdatePayload): void;
   send(channel: 'APP_WRITE_CLIPBOARD', data: any): void;
-  send(channel: 'APP_QUIT' | 'APP_HIDE_WINDOW' | 'APP_APPLY_UPDATE'): void;
+  send(channel: 'APP_QUIT' | 'APP_HIDE_WINDOW'): void;
   send(
     channel: 'APP_SHOW_FILE' | 'APP_OPEN_FILE',
     path: string,
@@ -115,10 +115,6 @@ export interface MainAPIModel {
     ) => void
   ): void;
   receive(channel: 'APP_MENU', listener: (action: string) => void): void;
-  receive(
-    channel: 'APP_UPDATE_AVAILABLE',
-    listener: (version: string) => void
-  ): void;
   receive(
     channel: 'APP_CUSTOM_PROTOCOL',
     listener: (action: 'load-environment', parameters: { url: string }) => void

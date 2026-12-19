@@ -37,7 +37,6 @@ import { DialogsService } from 'src/renderer/app/services/dialogs.service';
 import { EnvironmentsService } from 'src/renderer/app/services/environments.service';
 import { LoggerService } from 'src/renderer/app/services/logger-service';
 import { MainApiService } from 'src/renderer/app/services/main-api.service';
-import { SettingsService } from 'src/renderer/app/services/settings.service';
 import { UIService } from 'src/renderer/app/services/ui.service';
 import { updateOpenApiImportAction } from 'src/renderer/app/stores/actions';
 import { Store } from 'src/renderer/app/stores/store';
@@ -68,7 +67,6 @@ export class OpenapiImportModalComponent {
   private mainApiService = inject(MainApiService);
   private dataService = inject(DataService);
   private store = inject(Store);
-  private settingsService = inject(SettingsService);
 
   public defaultEditorConfig = {
     ...defaultEditorOptions,
@@ -248,11 +246,7 @@ export class OpenapiImportModalComponent {
    *
    * @param cloud
    */
-  public import(cloud: boolean) {
-    if (cloud && !this.settingsService.canCreateCloudEnvironment()) {
-      return;
-    }
-
+  public import(_cloud: boolean) {
     this.taskInProgress.set(true);
 
     const converter = new OpenApiConverter();
@@ -265,21 +259,19 @@ export class OpenapiImportModalComponent {
     )
       .pipe(
         switchMap((environment) => {
-          return (
-            cloud
-              ? this.environmentsService.addCloudEnvironment(environment, true)
-              : this.environmentsService.addEnvironment({
-                  environment,
-                  promptSave: true,
-                  setActive: true,
-                  cloud: false
-                })
-          ).pipe(
-            map(() => environment),
-            finalize(() => {
-              this.taskInProgress.set(false);
+          return this.environmentsService
+            .addEnvironment({
+              environment,
+              promptSave: true,
+              setActive: true,
+              cloud: false
             })
-          );
+            .pipe(
+              map(() => environment),
+              finalize(() => {
+                this.taskInProgress.set(false);
+              })
+            );
         }),
         tap((environment) => {
           this.loggerService.logMessage('info', 'OPENAPI_IMPORT_SUCCESS', {

@@ -24,7 +24,6 @@ import {
   saveSettings
 } from 'src/main/libs/settings';
 import { readJSONData, writeJSONData } from 'src/main/libs/storage';
-import { applyUpdate } from 'src/main/libs/update';
 import {
   unwatchAllEnvironmentFiles,
   unwatchEnvironmentFile,
@@ -122,10 +121,6 @@ export const initIPCListeners = (mainWindow: BrowserWindow) => {
       ServerInstance.updateDisabledRoutes(disabledRoutes);
     }
   );
-
-  ipcMain.on('APP_APPLY_UPDATE', () => {
-    applyUpdate();
-  });
 
   ipcMain.on('APP_ZOOM', (event, action: 'IN' | 'OUT' | 'RESET') => {
     if (action === 'IN') {

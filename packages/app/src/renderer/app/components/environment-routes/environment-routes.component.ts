@@ -7,7 +7,6 @@ import {
   UntypedFormBuilder,
   UntypedFormGroup
 } from '@angular/forms';
-import { DeployInstance } from 'src/shared/cloud';
 import {
   Environment,
   FileExtensionsWithTemplating,
@@ -450,17 +449,7 @@ export class EnvironmentRoutesComponent {
       this.activeRoute$
     ]).pipe(
       map(([activeEnvironment, activeRoute]) => {
-        let activeInstance: DeployInstance;
-
-        if (Config.isWeb) {
-          activeInstance = this.store
-            .get('deployInstances')
-            .find(
-              (instance) => instance.environmentUuid === activeEnvironment.uuid
-            );
-        }
-
-        return buildFullPath(activeEnvironment, activeRoute, activeInstance);
+        return buildFullPath(activeEnvironment, activeRoute);
       })
     );
 

@@ -1,6 +1,5 @@
 import { Service, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { DeployInstance, RemoteConfigData } from 'src/shared/cloud';
 import {
   Callback,
   DataBucket,
@@ -35,13 +34,10 @@ import {
 } from 'src/renderer/app/models/store.model';
 import { Actions, ActionTypes } from 'src/renderer/app/stores/actions';
 import { environmentReducer } from 'src/renderer/app/stores/reducer';
-import { Config } from 'src/renderer/config';
-
 export const storeDefaultState: StoreType = {
   activeView: 'ENV_ROUTES',
   activeTab: 'RESPONSE',
   activeEnvironmentLogsTab: 'REQUEST',
-  activeTemplatesTab: 'LIST',
   activeEnvironmentLogsUUID: {},
   activeEnvironmentUUID: null,
   activeRouteUUID: null,
@@ -63,29 +59,16 @@ export const storeDefaultState: StoreType = {
   filters: {
     routes: '',
     databuckets: '',
-    templates: '',
     callbacks: '',
     logs: '',
     routeResponses: ''
   },
-  user: null,
   callbackSettings: {
     activeTab: 'SPEC',
     activeSpecTab: 'BODY'
   },
-  sync: {
-    status: false,
-    lastDisconnectedAt: null,
-    presence: null,
-    offlineReason: null,
-    alert: null
-  },
-  deployInstances: [],
-  workspaces: [],
-  environmentWorkspaceIds: {},
   processedDatabuckets: {},
   feedback: '',
-  remoteConfig: null,
   openApiImport: {
     reimportPlan: null
   }
@@ -141,52 +124,7 @@ export class Store {
   }
 
   /**
-   * Select a remote config specific property.
-   * If a default value is defined in the config, it will
-   * be returned if the property is not set in the store.
-   *
-   * @param path
-   */
-  public selectRemoteConfig<T extends keyof RemoteConfigData>(
-    path: T
-  ): Observable<RemoteConfigData[T]>;
-  public selectRemoteConfig(): Observable<RemoteConfigData>;
-  public selectRemoteConfig<T extends keyof RemoteConfigData>(
-    path?: T
-  ): Observable<RemoteConfigData[T] | RemoteConfigData> {
-    return this.select('remoteConfig').pipe(
-      filter((remoteConfig) => !!remoteConfig),
-      map((remoteConfig) =>
-        path
-          ? (remoteConfig?.[path] ??
-            (path in Config.remoteConfigDefaults
-              ? (Config.remoteConfigDefaults as RemoteConfigData)[path]
-              : null))
-          : remoteConfig
-      ),
-      distinctUntilChanged()
-    );
-  }
-
-  /**
-   * Get a remote config specific property.   *
-   * If a default value is defined in the config, it will
-   * be returned if the property is not set in the store.
-   */
-  public getRemoteConfig<T extends keyof RemoteConfigData>(
-    path: T
-  ): RemoteConfigData[T] {
-    return (
-      this.get('remoteConfig')?.[path] ??
-      (path in Config.remoteConfigDefaults
-        ? (Config.remoteConfigDefaults as RemoteConfigData)[path]
-        : null)
-    );
-  }
-
-  /**
    * Evaluate if an environment is editable.
-   * It is not editable if it's a cloud environment and the sync is disconnected
    *
    * @returns
    */
@@ -195,11 +133,7 @@ export class Store {
       (environment) => environment.uuid === environmentUuid
     );
 
-    if (!foundEnvironment) {
-      return false;
-    }
-
-    return !(foundEnvironment.cloud && !this.get('sync')?.status);
+    return !!foundEnvironment;
   }
 
   /**
@@ -252,22 +186,6 @@ export class Store {
             store.environmentsStatus[store.activeEnvironmentUUID]
         )
       );
-  }
-
-  /**
-   * Select active environment cloud instance
-   */
-  public selectActiveEnvironmentInstance(): Observable<DeployInstance> {
-    return this.store$.asObservable().pipe(
-      map(
-        (store: StoreType) =>
-          store.deployInstances.find(
-            (instance) =>
-              instance.environmentUuid === store.activeEnvironmentUUID
-          ) ?? null
-      ),
-      distinctUntilChanged()
-    );
   }
 
   /**
@@ -414,62 +332,14 @@ export class Store {
   }
 
   /**
-   * Evaluate if cloud is editable (not for a specific environment).
-   * It is not editable if  the sync is disconnected
-   *
-   * @returns
-   */
-  public selectIsCloudEditable(): Observable<boolean> {
-    return this.select('sync').pipe(
-      distinctUntilChanged(),
-      map((sync) => {
-        if (!sync?.status) {
-          return false;
-        }
-
-        return true;
-      })
-    );
-  }
-
-  /**
    * Evaluate if active environment is editable.
-   * It is not editable if it's a cloud environment and the sync is disconnected
    *
    * @returns
    */
   public selectIsActiveEnvironmentEditable(): Observable<boolean> {
-    return combineLatest([
-      this.select('sync').pipe(distinctUntilChanged()),
-      this.selectIsActiveEnvCloud()
-    ]).pipe(
-      map(([sync, isActiveEnvCloud]) => {
-        if (isActiveEnvCloud && !sync?.status) {
-          return false;
-        }
-
-        return true;
-      }),
+    return this.selectActiveEnvironment().pipe(
+      map((activeEnvironment) => !!activeEnvironment),
       distinctUntilChanged()
-    );
-  }
-
-  /**
-   * Evaluate if user reached their cloud quota
-   *
-   * @returns
-   */
-  public selectIsQuotaReached() {
-    return this.store$.asObservable().pipe(
-      filter((store) => !!store.settings),
-      map((store) => {
-        const user = store.user;
-        const cloudEnvironments = store.settings.environments.filter(
-          (environmentDescriptor) => environmentDescriptor.cloud
-        );
-
-        return user && cloudEnvironments.length >= user.cloudSyncItemsQuota;
-      })
     );
   }
 
@@ -684,11 +554,7 @@ export class Store {
    * @returns
    */
   public getIsActiveEnvironmentEditable(): boolean {
-    if (!this.getActiveEnvironment()) {
-      return false;
-    }
-
-    return !(this.getIsActiveEnvCloud() && !this.get('sync')?.status);
+    return !!this.getActiveEnvironment();
   }
 
   /**

@@ -1,4 +1,3 @@
-import { DeployInstance } from 'src/shared/cloud';
 import {
   Environment,
   Methods,
@@ -11,7 +10,6 @@ import {
 } from '@mockoon/commons';
 import { EditorModes } from 'src/renderer/app/models/editor.model';
 import { Config } from 'src/renderer/config';
-import { environment as env } from 'src/renderer/environments/environment';
 
 export const ArrayContainsObjectKey = (
   obj: Record<string, any>,
@@ -93,49 +91,29 @@ export const HumanizeText = (text: string): string => {
 };
 
 /**
- * When developing the web app locally, we use .appdev tld as .app
- * requires HTTPS (due to HSTS mechanism)
+ * Build the local mock server URL for an environment.
  *
- * @param activeEnvironment
- * @param instance
+ * @param options
  * @returns
  */
 export const buildApiUrl = (options: {
   environment: Environment;
-  instance?: DeployInstance;
   includeProtocol?: boolean;
   includePrefix?: boolean;
 }) => {
-  let webUrl = options.instance?.url
-    ? options.instance.url
-    : `{subdomain}.mockoon.app${env.production ? '' : 'dev:5003'}`;
-
-  if (!options.includeProtocol) {
-    if (!env.production) {
-      webUrl = webUrl.replace('http://', '');
-    } else {
-      webUrl = webUrl.replace('https://', '');
-    }
-  }
-  let localUrl = null;
-
-  if (!Config.isWeb) {
-    localUrl =
-      (options.includeProtocol
-        ? options.environment.tlsOptions.enabled
-          ? 'https://'
-          : 'http://'
-        : '') +
-      `${options.environment?.hostname || 'localhost'}:${options.environment?.port}`;
-  }
+  const protocol = options.environment?.tlsOptions?.enabled
+    ? 'https://'
+    : 'http://';
+  let localUrl =
+    (options.includeProtocol ? protocol : '') +
+    `${options.environment?.hostname || 'localhost'}:${options.environment?.port}`;
 
   if (options.includePrefix && options.environment?.endpointPrefix) {
-    webUrl += `/${options.environment.endpointPrefix}`;
     localUrl += `/${options.environment.endpointPrefix}`;
   }
 
   return {
-    webUrl,
+    webUrl: localUrl,
     localUrl
   };
 };
@@ -147,11 +125,7 @@ export const buildApiUrl = (options: {
  * @param route
  * @returns
  */
-export const buildFullPath = (
-  environment: Environment,
-  route: Route,
-  instance?: DeployInstance
-) => {
+export const buildFullPath = (environment: Environment, route: Route) => {
   if (!environment || !route) {
     return '';
   }
@@ -159,17 +133,11 @@ export const buildFullPath = (
   let protocol = 'http://';
 
   if (route.type === RouteType.WS) {
-    if (environment?.tlsOptions.enabled || instance) {
-      protocol = 'wss://';
-    } else {
-      protocol = 'ws://';
-    }
-  } else {
-    if (environment?.tlsOptions.enabled || (instance && env.production)) {
-      protocol = 'https://';
-    }
+    protocol = environment?.tlsOptions.enabled ? 'wss://' : 'ws://';
+  } else if (environment?.tlsOptions.enabled) {
+    protocol = 'https://';
   }
-  const urls = buildApiUrl({ environment, instance });
+  const urls = buildApiUrl({ environment });
   let routeUrl = `${protocol}${Config.isWeb ? urls.webUrl : urls.localUrl}/`;
 
   if (environment?.endpointPrefix) {

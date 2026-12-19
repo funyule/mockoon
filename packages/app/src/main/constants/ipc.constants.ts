@@ -1,5 +1,4 @@
 export const IPCMainListenerChannels = [
-  'APP_APPLY_UPDATE',
   'APP_UPDATE_MENU_STATE',
   'APP_LOGS',
   'APP_QUIT',
@@ -40,7 +39,6 @@ export const IPCMainHandlerChannels = [
 export const IPCRendererHandlerChannels = [
   'APP_MENU',
   'APP_SERVER_EVENT',
-  'APP_UPDATE_AVAILABLE',
   'APP_CUSTOM_PROTOCOL',
   'APP_FILE_EXTERNAL_CHANGE'
 ];

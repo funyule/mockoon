@@ -1,10 +1,4 @@
 import {
-  DeployInstance,
-  RemoteConfigData,
-  User,
-  Workspace
-} from 'src/shared/cloud';
-import {
   Callback,
   DataBucket,
   Environment,
@@ -26,7 +20,6 @@ import {
   EnvironmentStatus,
   StoreType,
   TabsNameType,
-  TemplatesTabsName,
   UIState,
   ViewsNameType
 } from 'src/renderer/app/models/store.model';
@@ -38,20 +31,10 @@ import {
 } from 'src/shared/models/settings.model';
 
 export const enum ActionTypes {
-  CONVERT_ENVIRONMENT_TO_LOCAL = 'CONVERT_ENVIRONMENT_TO_LOCAL',
-  UPDATE_USER = 'UPDATE_USER',
-  UPDATE_SYNC = 'UPDATE_SYNC',
-  UPDATE_DEPLOY_INSTANCES = 'UPDATE_DEPLOY_INSTANCES',
-  UPDATE_WORKSPACES = 'UPDATE_WORKSPACES',
-  UPDATE_ENVIRONMENT_WORKSPACE_IDS = 'UPDATE_ENVIRONMENT_WORKSPACE_IDS',
-  ADD_DEPLOY_INSTANCE = 'ADD_DEPLOY_INSTANCE',
-  REMOVE_DEPLOY_INSTANCE = 'REMOVE_DEPLOY_INSTANCE',
-  UPDATE_DEPLOY_INSTANCE = 'UPDATE_DEPLOY_INSTANCE',
   SET_ACTIVE_TAB = 'SET_ACTIVE_TAB',
   SET_ACTIVE_TAB_IN_CALLBACK = 'SET_ACTIVE_TAB_IN_CALLBACK',
   SET_ACTIVE_VIEW = 'SET_ACTIVE_VIEW',
   SET_ACTIVE_ENVIRONMENT_LOG_TAB = 'SET_ACTIVE_ENVIRONMENT_LOG_TAB',
-  SET_ACTIVE_TEMPLATES_TAB = 'SET_ACTIVE_TEMPLATES_TAB',
   SET_ACTIVE_ENVIRONMENT = 'SET_ACTIVE_ENVIRONMENT',
   NAVIGATE_ENVIRONMENTS = 'NAVIGATE_ENVIRONMENTS',
   REORDER_ENVIRONMENTS = 'REORDER_ENVIRONMENTS',
@@ -98,109 +81,8 @@ export const enum ActionTypes {
   FULL_REORDER_ENTITIES = 'FULL_REORDER_ENTITIES',
   UPDATE_PROCESSED_DATABUCKETS = 'UPDATE_PROCESSED_DATABUCKETS',
   UPDATE_FEEDBACK = 'UPDATE_FEEDBACK',
-  UPDATE_REMOTE_CONFIG = 'UPDATE_REMOTE_CONFIG',
   UPDATE_OPENAPI_IMPORT = 'UPDATE_OPENAPI_IMPORT'
 }
-
-/**
- * When emitter, remove an environment from the cloud
- * When receiver, convert an environment to local
- *
- * @param environmentUuid - environment UUID to remove
- */
-export const convertEnvironmentToLocalAction = (environmentUuid: string) =>
-  ({
-    type: ActionTypes.CONVERT_ENVIRONMENT_TO_LOCAL,
-    environmentUuid
-  }) as const;
-
-/**
- * Update the user information
- *
- * @param properties - user properties to update
- */
-export const updateUserAction = (properties: Partial<User>) =>
-  ({
-    type: ActionTypes.UPDATE_USER,
-    properties
-  }) as const;
-
-/**
- * Update the cloud sync information
- *
- * @param properties - cloud sync status properties to update
- */
-export const updateSyncAction = (properties: Partial<StoreType['sync']>) =>
-  ({
-    type: ActionTypes.UPDATE_SYNC,
-    properties
-  }) as const;
-
-/**
- * Update the deploy instances information
- *
- * @param instances - deploy instances to update
- */
-export const updateDeployInstancesAction = (instances: DeployInstance[]) =>
-  ({
-    type: ActionTypes.UPDATE_DEPLOY_INSTANCES,
-    instances
-  }) as const;
-
-export const updateWorkspacesAction = (workspaces: Workspace[]) =>
-  ({
-    type: ActionTypes.UPDATE_WORKSPACES,
-    workspaces
-  }) as const;
-
-export const updateEnvironmentWorkspaceIdsAction = (
-  environmentWorkspaceIds: Record<string, number>
-) =>
-  ({
-    type: ActionTypes.UPDATE_ENVIRONMENT_WORKSPACE_IDS,
-    environmentWorkspaceIds
-  }) as const;
-
-/**
- * Add a deployed instance to the store.
- * ⚠️ Do not use this action to update an existing instance.
- *
- * @param instance
- * @returns
- */
-export const addDeployInstanceAction = (instance: DeployInstance) =>
-  ({
-    type: ActionTypes.ADD_DEPLOY_INSTANCE,
-    instance
-  }) as const;
-
-/**
- * Remove a deployed instance from the store
- *
- * @param environmentUuid
- * @returns
- */
-export const removeDeployInstanceAction = (environmentUuid: string) =>
-  ({
-    type: ActionTypes.REMOVE_DEPLOY_INSTANCE,
-    environmentUuid
-  }) as const;
-
-/**
- * Update a deployed instance in the store
- * @param environmentUuid - UUID of the environment
- * @param properties - properties to update
- * @returns - action object
- */
-export const updateDeployInstanceAction = (
-  environmentUuid: string,
-  properties: Partial<DeployInstance>
-) =>
-  ({
-    type: ActionTypes.UPDATE_DEPLOY_INSTANCE,
-    environmentUuid,
-    properties
-  }) as const;
 
 /**
  * Change the active route tab
@@ -249,17 +131,6 @@ export const setActiveEnvironmentLogTabAction = (
 ) =>
   ({
     type: ActionTypes.SET_ACTIVE_ENVIRONMENT_LOG_TAB,
-    activeTab
-  }) as const;
-
-/**
- * Change the active templates tab
- *
- * @param activeTab - id of the tab to set as active
- */
-export const setActiveTemplatesTabAction = (activeTab: TemplatesTabsName) =>
-  ({
-    type: ActionTypes.SET_ACTIVE_TEMPLATES_TAB,
     activeTab
   }) as const;
 
@@ -398,9 +269,8 @@ export const reorderCallbacksAction = (
  * @param options.filePath - update the filepath
  * @param options.insertIndex - insert at index, default to end of list
  * @param options.setActive - if provided, set the new environment as active
- * @param options.cloud - indicates if the environment is added to the cloud
- * @param options.hash - hash of the environment file, if cloud is true
- * @param options.workspaceId - workspace receiving the cloud environment
+ * @param options.cloud - kept on the environment descriptor for existing local files
+ * @param options.hash - hash of the environment file
  */
 export const addEnvironmentAction = (
   environment: Environment,
@@ -410,7 +280,6 @@ export const addEnvironmentAction = (
     setActive?: boolean;
     cloud?: boolean;
     hash?: string;
-    workspaceId?: number;
   }
 ) =>
   ({
@@ -995,19 +864,6 @@ export const updateFeedbackAction = (feedback: string) =>
     feedback
   }) as const;
 
-/**
- * Update user remote config
- *
- * @param properties - properties to update
- */
-export const updateRemoteConfigAction = (
-  properties: Partial<RemoteConfigData>
-) =>
-  ({
-    type: ActionTypes.UPDATE_REMOTE_CONFIG,
-    properties
-  }) as const;
-
 export const updateOpenApiImportAction = (
   properties: Partial<StoreType['openApiImport']>
 ) =>
@@ -1017,20 +873,10 @@ export const updateOpenApiImportAction = (
   }) as const;
 
 export type Actions =
-  | ReturnType<typeof convertEnvironmentToLocalAction>
-  | ReturnType<typeof updateUserAction>
-  | ReturnType<typeof updateSyncAction>
-  | ReturnType<typeof updateDeployInstancesAction>
-  | ReturnType<typeof updateWorkspacesAction>
-  | ReturnType<typeof updateEnvironmentWorkspaceIdsAction>
-  | ReturnType<typeof addDeployInstanceAction>
-  | ReturnType<typeof removeDeployInstanceAction>
-  | ReturnType<typeof updateDeployInstanceAction>
   | ReturnType<typeof setActiveTabAction>
   | ReturnType<typeof setActiveTabInCallbackViewAction>
   | ReturnType<typeof setActiveViewAction>
   | ReturnType<typeof setActiveEnvironmentLogTabAction>
-  | ReturnType<typeof setActiveTemplatesTabAction>
   | ReturnType<typeof setActiveEnvironmentAction>
   | ReturnType<typeof navigateEnvironmentsAction>
   | ReturnType<typeof reorderEnvironmentsAction>
@@ -1077,5 +923,4 @@ export type Actions =
   | ReturnType<typeof cancelEntityDuplicationToAnotherEnvironmentAction>
   | ReturnType<typeof updateProcessedDatabucketsAction>
   | ReturnType<typeof updateFeedbackAction>
-  | ReturnType<typeof updateRemoteConfigAction>
   | ReturnType<typeof updateOpenApiImportAction>;

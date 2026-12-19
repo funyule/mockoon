@@ -1,10 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import {
-  EnvironmentsListPayload,
-  getEnvironmentByteSize
-} from 'src/shared/cloud';
-import {
   BuildCRUDRoute,
   BuildCallback,
   BuildDatabucket,
@@ -101,7 +97,6 @@ import { EventsService } from 'src/renderer/app/services/events.service';
 import { LoggerService } from 'src/renderer/app/services/logger-service';
 import { MainApiService } from 'src/renderer/app/services/main-api.service';
 import { ServerService } from 'src/renderer/app/services/server.service';
-import { SettingsService } from 'src/renderer/app/services/settings.service';
 import { StorageService } from 'src/renderer/app/services/storage.service';
 import { ToastsService } from 'src/renderer/app/services/toasts.service';
 import { UIService } from 'src/renderer/app/services/ui.service';
@@ -113,7 +108,6 @@ import {
   addFolderAction,
   addRouteAction,
   addRouteResponseAction,
-  convertEnvironmentToLocalAction,
   logRequestAction,
   navigateEnvironmentsAction,
   refreshEnvironmentAction,
@@ -167,7 +161,6 @@ export class EnvironmentsService {
   private mainApiService = inject(MainApiService);
   private loggerService = inject(LoggerService);
   private toastsService = inject(ToastsService);
-  private settingsService = inject(SettingsService);
 
   private environmentChangesNotified = false;
   private environmentChanges$ = new BehaviorSubject<
@@ -605,20 +598,13 @@ export class EnvironmentsService {
         );
       }),
       tap(({ newEnvironment, filePath, hash }) => {
-        const workspaceId =
-          options.cloud && storeUpdateOptions.emit
-            ? (this.store.get('settings').workspaceFilterId ??
-              this.store.get('workspaces')[0]?.id)
-            : undefined;
-
         this.store.update(
           addEnvironmentAction(newEnvironment, {
             filePath,
             insertAfterIndex: options.insertAfterIndex,
             cloud: options.cloud,
             setActive: options.setActive,
-            hash,
-            workspaceId
+            hash
           }),
           storeUpdateOptions.force,
           storeUpdateOptions.emit
@@ -636,10 +622,6 @@ export class EnvironmentsService {
    * Add and save a new environment from the clipboard
    */
   public newEnvironmentFromClipboard(cloud: boolean): Observable<any> {
-    if (cloud && !this.settingsService.canCreateCloudEnvironment()) {
-      return EMPTY;
-    }
-
     return from(this.mainApiService.invoke('APP_READ_CLIPBOARD')).pipe(
       map((data: string) => JSON.parse(data)),
       switchMap((environment: Environment) => this.verifyData(environment)),
@@ -886,285 +868,6 @@ export class EnvironmentsService {
     }
 
     return EMPTY;
-  }
-
-  /**
-   * Add a new cloud environment
-   * If no environment data are provided, create a new one
-   *
-   * @param environment
-   * @param storeUpdateOptions
-   */
-  public addCloudEnvironment(
-    environment?: Environment,
-    setActive = false,
-    storeUpdateOptions = { force: false, emit: true }
-  ) {
-    const user = this.store.get('user');
-
-    if (!this.settingsService.canCreateCloudEnvironment()) {
-      return EMPTY;
-    }
-
-    if (this.isQuotaReached()) {
-      this.loggerService.logMessage('error', 'CLOUD_SYNC_QUOTA_EXCEEDED', {
-        quota: user.cloudSyncItemsQuota
-      });
-
-      return EMPTY;
-    } else if (getEnvironmentByteSize(environment) > user.cloudSyncSizeQuota) {
-      this.loggerService.logMessage('error', 'CLOUD_ENVIRONMENT_TOO_LARGE', {
-        maxSize: this.store.get('user').cloudSyncSizeQuota
-      });
-
-      return EMPTY;
-    }
-
-    // if no environment provided, create a new one
-    if (!environment) {
-      environment = {
-        ...BuildEnvironment({
-          hasContentTypeHeader: true,
-          hasCorsHeaders: true,
-          hasDefaultRoute: true
-        }),
-        // provide a name or the filename (UUID) will be used
-        name: 'New remote environment'
-      };
-    }
-
-    return this.addEnvironment(
-      {
-        environment,
-        promptSave: false,
-        cloud: true,
-        setActive
-      },
-      storeUpdateOptions
-    );
-  }
-
-  /**
-   * Add a new cloud environment directly from a local file
-   *
-   */
-  public addCloudEnvironmentFromLocalFile() {
-    const user = this.store.get('user');
-
-    if (!this.settingsService.canCreateCloudEnvironment()) {
-      return EMPTY;
-    }
-
-    const cloudEnvironments = this.store
-      .get('settings')
-      .environments.filter(
-        (environmentDescriptor) => environmentDescriptor.cloud
-      );
-
-    if (cloudEnvironments.length >= user.cloudSyncItemsQuota) {
-      this.loggerService.logMessage('error', 'CLOUD_SYNC_QUOTA_EXCEEDED', {
-        quota: user.cloudSyncItemsQuota
-      });
-
-      return EMPTY;
-    }
-
-    return this.dialogsService
-      .showOpenDialog('Open environment JSON file', 'json')
-      .pipe(
-        filter((filePaths) => !!filePaths),
-        switchMap((filePaths) =>
-          this.storageService.loadEnvironment(filePaths[0]).pipe(
-            switchMap((environment) => {
-              if (
-                getEnvironmentByteSize(environment) > user.cloudSyncSizeQuota
-              ) {
-                this.loggerService.logMessage(
-                  'error',
-                  'CLOUD_ENVIRONMENT_TOO_LARGE',
-                  {
-                    maxSize: this.store.get('user').cloudSyncSizeQuota
-                  }
-                );
-
-                return EMPTY;
-              }
-
-              return of(environment);
-            }),
-            switchMap((environment) => this.verifyData(environment)),
-            map((environment) => this.validateEnvironment(environment)),
-            switchMap((environment) =>
-              this.addCloudEnvironment(environment, true)
-            )
-          )
-        )
-      );
-  }
-
-  /**
-   * Duplicate an environment and save it to the cloud
-   */
-  public duplicateToCloud(environmentUuid: string) {
-    const environmentIsCloud = this.environmentIsCloud(environmentUuid);
-
-    const environmentToDuplicate =
-      this.store.getEnvironmentByUUID(environmentUuid);
-
-    // copy the environment, reset some properties and change name
-    let newEnvironment: Environment = {
-      ...CloneObject(environmentToDuplicate),
-      name: `${environmentToDuplicate.name} ${
-        environmentIsCloud ? '(copy)' : '(remote copy)'
-      }`
-    };
-
-    newEnvironment = this.dataService.deduplicateUUIDs(newEnvironment, true);
-
-    return this.addCloudEnvironment(newEnvironment, true);
-  }
-
-  public environmentIsCloud(environmentUuid: string) {
-    return !!this.store
-      .get('settings')
-      .environments.find(
-        (environmentItem) =>
-          environmentItem.uuid === environmentUuid && environmentItem.cloud
-      );
-  }
-
-  /**
-   * Convert a cloud env to a local one
-   * Action will get dispatched through the sync service
-   *
-   * @param environmentUuid
-   */
-  public convertCloudToLocal(environmentUuid: string) {
-    return this.uiService
-      .showConfirmDialog({
-        title: 'Convert to local environment',
-        text: 'This will delete the environment from remote and convert it to a local environment on all other clients. Are you sure?',
-        confirmButtonText: 'Convert',
-        cancelButtonText: 'Cancel'
-      })
-      .pipe(
-        tap((confirmed) => {
-          if (confirmed) {
-            this.store.update(convertEnvironmentToLocalAction(environmentUuid));
-          }
-        })
-      );
-  }
-
-  /**
-   * Delete an environment from the cloud
-   * Action will get dispatched through the sync service
-   *
-   * @param environmentUuid
-   */
-  public deleteFromCloud(environmentUuid: string) {
-    const environmentDescriptor = this.store
-      .get('settings')
-      .environments.find(
-        (environmentItem) => environmentItem.uuid === environmentUuid
-      );
-
-    return this.uiService
-      .showConfirmDialog({
-        title: this.isWeb ? 'Delete' : 'Delete from remote',
-        text: this.isWeb
-          ? 'This will permanently delete the environment. Are you sure? This action cannot be undone.'
-          : 'This will permanently delete the environment from remote and convert it to a local environment on all other clients. Are you sure?',
-        sub: this.isWeb
-          ? 'Any running instance of this environment will continue to run until stopped.<br/>You can export the environment setup to a file before deleting it (see export option in the command palette).'
-          : `<span class="text-break-all">Your local copy located in <strong>${environmentDescriptor.path}</strong> will not be deleted.</span>`,
-        subIcon: 'info',
-        confirmButtonText: 'Delete',
-        cancelButtonText: 'Cancel'
-      })
-      .pipe(
-        switchMap((confirmed) => {
-          if (confirmed) {
-            // in web version, completely delete the environment and do not convert to local
-            if (this.isWeb) {
-              this.store.update(removeEnvironmentAction(environmentUuid));
-              this.mainApiService.invoke(
-                'APP_DELETE_ENVIRONMENT_DATA',
-                environmentUuid
-              );
-
-              return of(true);
-            } else {
-              this.store.update(
-                convertEnvironmentToLocalAction(environmentUuid)
-              );
-
-              // Close the environment too
-              return this.closeEnvironment(environmentUuid, true);
-            }
-          }
-
-          return EMPTY;
-        })
-      );
-  }
-
-  /**
-   * Check the list of cloud environments and either delete on the client
-   * when using the web app, or convert to local when using the desktop app
-   *
-   * @param currentCloudEnvironmentUuids
-   */
-  public updateClientEnvironments(
-    currentCloudEnvironmentUuids: EnvironmentsListPayload
-  ) {
-    const environmentDescriptors = this.store.get('settings').environments;
-
-    const deletedCloudEnvironments = environmentDescriptors.filter(
-      (environmentDescriptor) =>
-        environmentDescriptor.cloud === true &&
-        !currentCloudEnvironmentUuids.find(
-          (currentCloudEnvironment) =>
-            currentCloudEnvironment.environmentUuid ===
-            environmentDescriptor.uuid
-        )
-    );
-
-    deletedCloudEnvironments.forEach((deletedCloudEnvironment) => {
-      const environment = this.store.getEnvironmentByUUID(
-        deletedCloudEnvironment.uuid
-      );
-
-      if (this.isWeb) {
-        this.store.update(
-          removeEnvironmentAction(deletedCloudEnvironment.uuid),
-          true,
-          false
-        );
-
-        this.mainApiService.invoke(
-          'APP_DELETE_ENVIRONMENT_DATA',
-          deletedCloudEnvironment.uuid
-        );
-
-        this.loggerService.logMessage('error', 'CLOUD_ENVIRONMENT_DELETED', {
-          name: environment.name,
-          uuid: environment.uuid
-        });
-      } else {
-        // convert to local environments on desktop
-        this.store.update(
-          convertEnvironmentToLocalAction(deletedCloudEnvironment.uuid),
-          true,
-          false
-        );
-
-        this.loggerService.logMessage('error', 'CLOUD_ENVIRONMENT_CONVERTED', {
-          name: environment.name,
-          uuid: environment.uuid
-        });
-      }
-    });
   }
 
   /**
@@ -2331,32 +2034,6 @@ export class EnvironmentsService {
   }
 
   /**
-   * Convert the current active local environment to a cloud environment
-   * In reality, closes the current environment and re-adds it as a cloud environment with the same data and uuid
-   *
-   * This is useful when the user wants to convert a local environment to cloud and keep
-   * the link between the local environment and the deployed instance (same uuid).
-   * This will be mostly used during the migration after 9.4.0 prohibits deployment of
-   * local environments to the cloud.
-   *
-   * @returns
-   */
-  public convertCurrentEnvironmentToCloud() {
-    const activeEnvironment = this.store.getActiveEnvironment();
-
-    if (
-      !this.settingsService.canCreateCloudEnvironment() ||
-      this.store.getIsEnvCloud(activeEnvironment.uuid)
-    ) {
-      return EMPTY;
-    }
-
-    return this.closeEnvironment(activeEnvironment.uuid, true).pipe(
-      switchMap(() => this.addCloudEnvironment(activeEnvironment, true))
-    );
-  }
-
-  /**
    * Reorder an items list
    */
   public reorderItems(
@@ -2804,22 +2481,6 @@ export class EnvironmentsService {
     );
   }
 
-  /**
-   * Evaluate if user reached their cloud quota
-   *
-   * @returns
-   */
-  public isQuotaReached() {
-    const user = this.store.get('user');
-    const cloudEnvironments = this.store
-      .get('settings')
-      .environments.filter(
-        (environmentDescriptor) => environmentDescriptor.cloud
-      );
-
-    return cloudEnvironments.length >= user.cloudSyncItemsQuota;
-  }
-
   public exportOpenAPIFile(format: 'json' | 'yaml') {
     const activeEnvironment = this.store.getActiveEnvironment();
 
@@ -2899,9 +2560,6 @@ export class EnvironmentsService {
       return;
     }
 
-    const deployedUrl = this.store
-      .get('deployInstances')
-      .find((instance) => instance.environmentUuid === environment.uuid)?.url;
     const localUrl = getHarLocalOrigin(
       environment.hostname,
       environment.port,
@@ -2910,7 +2568,7 @@ export class EnvironmentsService {
     try {
       const data = buildHar(
         logs,
-        (log) => (log.origin === 'cloud' ? deployedUrl : localUrl),
+        () => localUrl,
         Config.appVersion,
         includeSensitiveData
       );
@@ -2967,8 +2625,6 @@ export class EnvironmentsService {
     logUuid: string,
     isCloud = false
   ) {
-    const instances = this.store.get('deployInstances');
-
     const environmentsLogs = this.store.get('environmentsLogs');
     const activeEnvironment = this.store.getActiveEnvironment();
     const log = environmentsLogs[environmentUuid].find(
@@ -2978,13 +2634,6 @@ export class EnvironmentsService {
     const headers = log.request.headers;
     const queryParams = log.request.query ? `?${log.request.query}` : '';
     let baseUrl = `${log.protocol}://${hostname}:${activeEnvironment.port}`;
-
-    if (this.isWeb || isCloud) {
-      baseUrl =
-        instances.find(
-          (instance) => instance.environmentUuid === environmentUuid
-        )?.url ?? baseUrl;
-    }
 
     const url =
       log.type === 'callback' ? log.url : `${baseUrl}${log.url}${queryParams}`;

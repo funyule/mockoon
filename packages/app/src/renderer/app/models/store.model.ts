@@ -1,11 +1,4 @@
 import {
-  DeployInstance,
-  RemoteConfigData,
-  SyncPresence,
-  User,
-  Workspace
-} from 'src/shared/cloud';
-import {
   Environments,
   ProcessedDatabucketWithoutValue
 } from '@mockoon/commons';
@@ -41,9 +34,6 @@ export type CallbackSettings = {
 
 export type EnvironmentLogsTabsNameType = 'REQUEST' | 'RESPONSE';
 
-export type TemplatesTabsName =
-  'LIST' | 'GENERATE_TEMPLATE' | 'GENERATE_ENDPOINT';
-
 export type EnvironmentStatus = {
   running: boolean;
   needRestart: boolean;
@@ -74,7 +64,6 @@ export type StoreType = {
   activeTab: TabsNameType;
   activeView: ViewsNameType;
   activeEnvironmentLogsTab: EnvironmentLogsTabsNameType;
-  activeTemplatesTab: TemplatesTabsName;
   activeEnvironmentUUID: string;
   activeRouteUUID: string;
   activeRouteResponseUUID: string;
@@ -95,23 +84,11 @@ export type StoreType = {
   filters: {
     routes: string;
     databuckets: string;
-    templates: string;
     callbacks: string;
     logs: string;
     routeResponses: string;
   };
-  user: User;
   callbackSettings: CallbackSettings;
-  sync: {
-    status: boolean;
-    lastDisconnectedAt: number | null;
-    presence: SyncPresence;
-    offlineReason: string | null;
-    alert: string | null;
-  };
-  deployInstances: DeployInstance[];
-  workspaces: Workspace[];
-  environmentWorkspaceIds: Record<string, number>;
   /**
    * Processed databuckets data per environment, indexed by databucket UUID
    */
@@ -120,7 +97,6 @@ export type StoreType = {
     Record<string, ProcessedDatabucketWithoutValue>
   >;
   feedback: string;
-  remoteConfig: RemoteConfigData;
   openApiImport: {
     reimportPlan: OpenApiReimportPlan;
   };

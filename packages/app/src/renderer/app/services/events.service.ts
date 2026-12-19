@@ -7,7 +7,6 @@ import { EnvironmentLogOrigin } from 'src/renderer/app/models/environment-logs.m
 @Service()
 export class EventsService {
   public focusInput = new Subject<FocusableInputs>();
-  public updateAvailable$ = new BehaviorSubject<string | null>(null);
   // environment UUID -> boolean
   public logsRecording$ = new BehaviorSubject<Record<string, boolean>>({});
   public serverTransaction$ = new Subject<{

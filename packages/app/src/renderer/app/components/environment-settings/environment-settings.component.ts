@@ -75,17 +75,9 @@ export class EnvironmentSettingsComponent {
 
   constructor() {
     this.activeEnvironment$ = this.store.selectActiveEnvironment();
-    this.instanceUrl$ = combineLatest([
-      this.activeEnvironment$,
-      this.store.select('deployInstances')
-    ]).pipe(
-      map(([environment, deployInstances]) => {
-        const instance = deployInstances.find(
-          (deployInstance) =>
-            deployInstance.environmentUuid === environment.uuid
-        );
-
-        const urls = buildApiUrl({ environment, instance });
+    this.instanceUrl$ = this.activeEnvironment$.pipe(
+      map((environment) => {
+        const urls = buildApiUrl({ environment });
 
         return this.isWeb ? urls.webUrl : urls.localUrl;
       })
