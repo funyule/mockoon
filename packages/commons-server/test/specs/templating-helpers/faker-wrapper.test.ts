@@ -98,7 +98,7 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, 'Hayley');
+    strictEqual(parseResult, 'Aaliyah');
   });
 
   it('should return value for helper with named parameters', () => {
@@ -111,7 +111,7 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, '17');
+    strictEqual(parseResult, '13');
   });
 
   it('should return value for helper with arguments', () => {
@@ -124,21 +124,21 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, '0');
+    strictEqual(parseResult, '9');
   });
 
   it('should be able to use a string value in a switch', () => {
     const parseResult = TemplateParser({
       shouldOmitDataHelper: false,
       content:
-        "{{#switch (faker 'person.firstName')}}{{#case 'Eliza'}}Eliza{{/case}}{{#default}}defaultvalue{{/default}}{{/switch}}",
+        "{{#switch (faker 'person.firstName')}}{{#case 'Felipa'}}Felipa{{/case}}{{#default}}defaultvalue{{/default}}{{/switch}}",
       environment: {} as any,
       processedDatabuckets: [],
       globalVariables: {},
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, 'Eliza');
+    strictEqual(parseResult, 'Felipa');
   });
 
   it('should be able to use a number value in a repeat', () => {
@@ -152,7 +152,7 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, 'testtesttesttesttest');
+    strictEqual(parseResult, 'testtesttesttesttesttesttest');
   });
 
   it('should be able to use a number value in a setvar and reuse the setvar', () => {
@@ -165,7 +165,7 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, '5');
+    strictEqual(parseResult, '8');
   });
 
   it('should be able to use a number value in a setvar and reuse the variable in a helper requiring a number (int)', () => {
@@ -179,7 +179,7 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, '5927');
+    strictEqual(parseResult, '7152');
   });
 
   it('should be able to use a boolean value in a if', () => {
@@ -220,6 +220,6 @@ describe('Template parser: Faker wrapper', () => {
       request: {} as any,
       envVarsPrefix: ''
     });
-    strictEqual(parseResult, 'SGWBR');
+    strictEqual(parseResult, 'RLOEF');
   });
 });

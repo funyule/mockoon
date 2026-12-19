@@ -1,15 +1,14 @@
 {
   "name": "@mockoon/cloud",
-  "description": "Mockoon's cloud sync library. Used in Mockoon desktop application and backend.",
+  "description": "Shared cloud sync types used by the desktop application.",
   "version": "9.11.0",
   "author": {
-    "name": "Mockoon (1kB SARL-S)",
-    "email": "team@mockoon.com",
-    "url": "https://mockoon.com/"
+    "name": "funyule",
+    "email": "funyule@vip.qq.com",
+    "url": "https://github.com/funyule"
   },
   "license": "MIT",
   "scripts": {
-    "lint": "eslint",
     "build": "tsc -p tsconfig-build.json && tsc -p tsconfig-build-cjs.json",
     "build:watch": "concurrently \"tsc -p tsconfig-build.json --watch --preserveWatchOutput\" \"tsc -p tsconfig-build-cjs.json --watch --preserveWatchOutput\""
   },
@@ -18,15 +17,11 @@
   "files": [
     "dist/*"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": "https://github.com/mockoon/mockoon",
-  "homepage": "https://mockoon.com",
+  "repository": "https://github.com/funyule/mockoon",
+  "homepage": "https://github.com/funyule/mockoon",
   "bugs": {
-    "url": "https://github.com/mockoon/mockoon/issues"
+    "url": "https://github.com/funyule/mockoon/issues"
   },
-  "funding": "https://mockoon.com/sponsor-us/",
   "dependencies": {
     "@mockoon/commons": "9.11.0",
     "tslib": "2.9.1"

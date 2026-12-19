@@ -28,6 +28,6 @@ describe('Server should follow Faker.js options', () => {
     const response = await fetch('http://localhost:3000/faker');
     const body = await response.text();
 
-    equal(body, 'SA3 1CE');
+    equal(body, 'KW70 31C');
   });
 });

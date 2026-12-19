@@ -15,7 +15,6 @@ import {
   listenServerEvents
 } from '@mockoon/commons-server';
 import { Command, Flags } from '@oclif/core';
-import { watch } from 'chokidar';
 import { join, resolve } from 'path';
 import { format } from 'util';
 import { Config } from '../config';
@@ -253,6 +252,7 @@ export default class Start extends Command {
         });
 
         if (!dataFilePath.startsWith('http') && userFlags.watch) {
+          const { watch } = await import('chokidar');
           const watcher = watch(dataFilePath, {
             ignoreInitial: true,
             persistent: false,

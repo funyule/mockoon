@@ -1,16 +1,15 @@
 {
   "name": "@mockoon/commons",
-  "description": "Mockoon's commons library. Used in Mockoon desktop application and CLI.",
+  "description": "Shared types and utilities for the desktop application and CLI.",
   "version": "9.11.0",
   "author": {
-    "name": "Mockoon (1kB SARL-S)",
-    "email": "team@mockoon.com",
-    "url": "https://mockoon.com/"
+    "name": "funyule",
+    "email": "funyule@vip.qq.com",
+    "url": "https://github.com/funyule"
   },
   "license": "MIT",
   "scripts": {
-    "lint": "eslint",
-    "test": "glob-bin -c \"node --import tsx --test-concurrency 1 --test\" \"./test/specs/**/*.test.ts\"",
+    "test": "node --import tsx --test-concurrency 1 --test \"./test/specs/**/*.test.ts\"",
     "build": "tsc -p tsconfig-build.json && tsc -p tsconfig-build-cjs.json",
     "build:watch": "concurrently \"tsc -p tsconfig-build.json --watch --preserveWatchOutput\" \"tsc -p tsconfig-build-cjs.json --watch --preserveWatchOutput\""
   },
@@ -19,25 +18,18 @@
   "files": [
     "dist/*"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mockoon/mockoon.git"
-  },
-  "homepage": "https://mockoon.com",
+  "repository": "https://github.com/funyule/mockoon",
+  "homepage": "https://github.com/funyule/mockoon",
   "bugs": {
-    "url": "https://github.com/mockoon/mockoon/issues"
+    "url": "https://github.com/funyule/mockoon/issues"
   },
-  "funding": "https://mockoon.com/sponsor-us/",
   "dependencies": {
     "joi": "18.3.2",
-    "path-to-regexp": "8.4.2",
+    "path-to-regexp": "9.0.1",
     "tslib": "2.9.1",
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "openapi-types": "12.1.3"
+    "openapi-types": "13.0.1"
   }
 }

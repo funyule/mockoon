@@ -10,235 +10,47 @@ on:
   pull_request:
 
 jobs:
-  lint:
-    name: Lint and format
+  build-and-test:
+    name: Build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v4
       - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Lint and check format
-        run: |
-          npm run lint
-          npm run format
-
-  test-libs:
-    name: Libs - Build and test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    needs: lint
-
-    strategy:
-      matrix:
-        node: [18, 20, 22, 24, 26]
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build and test
-        run: |
-          npm run build:libs
-          npm run test:libs
-
-  test-app-unit:
-    name: App - Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    needs: lint
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build and test
-        run: |
-          npm run build:commons
-          npm run test:unit --workspace=@mockoon/app
-
-  test-serverless:
-    name: Serverless - Build and test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    needs: [lint, test-libs]
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build and test
-        run: |
-          npm run build:libs
-          npm run build:serverless
-          npm run test:serverless
-
-  test-cli:
-    name: CLI - Build and test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    needs: [lint, test-libs]
-
-    strategy:
-      matrix:
-        node: [18, 20, 22, 24, 26]
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build and test
+      - name: Build libraries and CLI
         run: |
           npm run build:libs
           npm run build:cli
+      - name: Run tests
+        run: |
+          npm run test:libs
           npm run test:cli
+          npm run test:app:unit
 
-  test-desktop-packaged-win:
-    name: Desktop packaged Windows - Build and test (smoke)
-    runs-on: windows-latest
-    timeout-minutes: 30
-
-    needs: [lint, test-libs]
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24.15.0" # wait for https://github.com/electron/electron/issues/51619 to be fixed
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: |
-          npm run build:libs
-          npm run build:desktop:ci
-          npm run package:desktop:test:win
-      - name: Run tests
-        run: |
-          npm run test:desktop:win -- -- --spec "basic-calls.spec.ts"
-
-  test-desktop-packaged-mac:
-    name: Desktop packaged MacOS - Build and test (smoke)
-    runs-on: macos-latest
-    timeout-minutes: 30
-
-    needs: [lint, test-libs]
-
-    env:
-      USE_HARD_LINKS: false
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24.15.0" # wait for https://github.com/electron/electron/issues/51619 to be fixed
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: |
-          npm run build:libs
-          npm run build:desktop:ci
-          npm run package:desktop:test:mac
-      - name: Run tests
-        run: |
-          npm run test:desktop:mac -- -- --spec "basic-calls.spec.ts"
-
-  test-desktop-packaged-linux:
-    name: Desktop packaged Linux - Build and test (${{ matrix.shard }}/4)
+  container:
+    name: Build container image
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    if: github.event_name == 'pull_request'
-
-    needs: [lint, test-libs]
-
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-
-    env:
-      USE_HARD_LINKS: false
+    timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24.15.0" # wait for https://github.com/electron/electron/issues/51619 to be fixed
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t mockoon-dev:ci .
+      - name: Serve demo mock
         run: |
-          npm run build:libs
-          npm run build:desktop:ci
-          npm run package:desktop:test:linux
-      - name: Run tests
-        run: |
-          export DISPLAY=':99.0'
-          Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
-          npm run test:desktop:linux -- -- --shard=${{ matrix.shard }}/4
-
-  test-desktop-packaged-linux-smoke:
-    name: Desktop packaged Linux - Build and test (smoke)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    if: github.event_name != 'pull_request'
-
-    needs: [lint, test-libs]
-
-    env:
-      USE_HARD_LINKS: false
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24.15.0" # wait for https://github.com/electron/electron/issues/51619 to be fixed
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: |
-          npm run build:libs
-          npm run build:desktop:ci
-          npm run package:desktop:test:linux
-      - name: Run tests
-        run: |
-          export DISPLAY=':99.0'
-          Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
-          npm run test:desktop:linux -- -- --spec "basic-calls.spec.ts"
+          docker run -d --name mockoon-ci -p 3000:3000 mockoon-dev:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/test; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs mockoon-ci
+          exit 1

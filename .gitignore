@@ -33,8 +33,8 @@ node_modules/
 /libpeerconnection.log
 /typings
 tsconfig.tsbuildinfo
+*.tsbuildinfo
 oclif.manifest.json
-.firebase
 
 # logs
 logs

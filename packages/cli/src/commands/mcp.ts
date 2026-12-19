@@ -95,8 +95,8 @@ export default class Mcp extends Command {
       const config = `{
   "servers": {
     "mockoon": {
-      "command": "npx",
-      "args": ["-y", "@mockoon/cli", "mcp"]
+      "command": "node",
+      "args": ["./packages/cli/bin/run.js", "mcp"]
     }
   }
 }`;

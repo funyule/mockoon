@@ -2,7 +2,6 @@ import { existsSync } from 'fs';
 import { ok, strictEqual } from 'node:assert';
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { after, before, describe, it } from 'node:test';
-import { Config } from '../../src/config';
 import { spawnCli } from '../libs/helpers';
 
 describe('Dockerize command', () => {
@@ -33,22 +32,17 @@ describe('Dockerize command', () => {
     // verify Dockerfile content
     const dockerfile = await readFile('./tmp/Dockerfile');
     const dockerfileContent = dockerfile.toString();
-    ok(dockerfileContent.includes('FROM node:26-alpine'));
+    ok(dockerfileContent.includes('FROM mockoon-dev:local'));
+    ok(dockerfileContent.includes('COPY ./mock1.json /data/mock1.json'));
+    ok(dockerfileContent.includes('COPY ./mock1noext.json /data/mock1noext.json'));
     ok(
       dockerfileContent.includes(
-        `RUN npm install -g @mockoon/cli@${Config.version}`
-      )
-    );
-    ok(dockerfileContent.includes('COPY ./mock1.json ./mock1.json'));
-    ok(dockerfileContent.includes('COPY ./mock1noext.json ./mock1noext.json'));
-    ok(
-      dockerfileContent.includes(
-        'COPY ./generate-mock-data.json ./generate-mock-data.json'
+        'COPY ./generate-mock-data.json /data/generate-mock-data.json'
       )
     );
     ok(
       dockerfileContent.includes(
-        'ENTRYPOINT ["mockoon-cli","start","--disable-log-to-file","--data","./mock1.json","./mock1noext.json","./generate-mock-data.json","--port","3010","3011","3012","--log-transaction"]'
+        'ENTRYPOINT ["node","/app/packages/cli/bin/run.js","start","--disable-log-to-file","--data","/data/mock1.json","/data/mock1noext.json","/data/generate-mock-data.json","--port","3010","3011","3012","--log-transaction"]'
       )
     );
     ok(dockerfileContent.includes('EXPOSE 3010 3011 3012'));
