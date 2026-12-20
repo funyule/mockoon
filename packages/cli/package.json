@@ -1,21 +1,16 @@
 {
   "name": "@mockoon/cli",
-  "description": "Mockoon's CLI. Deploy your mock APIs anywhere.",
+  "description": "CLI for running mock APIs.",
   "version": "9.11.0",
   "author": {
-    "name": "Mockoon (1kB SARL-S)",
-    "email": "team@mockoon.com",
-    "url": "https://mockoon.com/"
+    "name": "funyule",
+    "email": "funyule@vip.qq.com",
+    "url": "https://github.com/funyule"
   },
   "bin": {
     "mockoon-cli": "./bin/run.js"
   },
   "license": "MIT",
-  "scripts": {
-    "lint": "eslint",
-    "test": "glob-bin -c \"node --import tsx --test-concurrency 1 --test\" \"./test/specs/**/*.test.ts\"",
-    "build": "rm -rf dist && tsc -b tsconfig-build.json && oclif manifest"
-  },
   "main": "./dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -23,9 +18,6 @@
     "/bin",
     "/oclif.manifest.json"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "oclif": {
     "commands": "./dist/commands",
     "hooks": {
@@ -38,29 +30,27 @@
     ],
     "topicSeparator": " "
   },
-  "repository": "https://github.com/mockoon/mockoon",
-  "homepage": "https://mockoon.com",
+  "repository": "https://github.com/funyule/mockoon",
+  "homepage": "https://github.com/funyule/mockoon",
   "bugs": {
-    "url": "https://github.com/mockoon/mockoon/issues"
+    "url": "https://github.com/funyule/mockoon/issues"
   },
-  "funding": "https://mockoon.com/sponsor-us/",
   "dependencies": {
     "@mockoon/commons": "9.11.0",
     "@mockoon/commons-server": "9.11.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@oclif/core": "4.14.0",
-    "@oclif/plugin-help": "6.3.0",
-    "chokidar": "4.0.3",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@oclif/core": "5.1.18",
+    "@oclif/plugin-help": "7.0.13",
+    "chokidar": "6.0.1",
     "mustache": "4.2.0",
     "tslib": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/mustache": "4.2.6",
-    "eslint-config-oclif": "6.0.179",
-    "oclif": "4.24.0"
+    "oclif": "6.0.20"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=24.15.0"
   }
 }

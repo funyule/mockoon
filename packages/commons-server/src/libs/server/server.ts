@@ -58,7 +58,7 @@ import killable from 'killable';
 import { AddressInfo, Socket, isIPv6 } from 'node:net';
 import { basename, extname, isAbsolute, parse, relative, resolve } from 'path';
 import { parse as qsParse } from 'qs';
-import rangeParser from 'range-parser';
+import { parse as parseRange } from 'range-parser';
 import { Readable } from 'stream';
 import { SecureContextOptions } from 'tls';
 import TypedEmitter from 'typed-emitter';
@@ -2044,21 +2044,23 @@ export class MockoonServer extends (EventEmitter as new () => TypedEmitter<Serve
           );
 
           if (rangeHeader) {
-            const parsedRange = rangeParser(size, rangeHeader);
+                        const parsedRange = parseRange(size, rangeHeader);
 
-            // unsatisfiable range
-            if (parsedRange === -1) {
-              this.sendError(response, 'Requested range not satisfiable', 416);
-
-              return;
-            } else if (parsedRange === -2) {
+                        if ((parsedRange.code & 1) === 1) {
               // malformed header
               this.sendError(response, 'Malformed range header', 400);
 
               return;
-            } else if (parsedRange) {
-              const start = parsedRange[0].start;
-              const end = parsedRange[0].end;
+                        } else if (
+                            (parsedRange.code & 2) === 2 ||
+                            parsedRange.ranges.length < 1
+                        ) {
+                            this.sendError(response, 'Requested range not satisfiable', 416);
+
+                            return;
+                        } else if (parsedRange.ranges.length > 0) {
+                            const start = parsedRange.ranges[0].start;
+                            const end = parsedRange.ranges[0].end;
               const chunksize = end - start + 1;
               stream = createReadStream(filePath, { start, end });
 

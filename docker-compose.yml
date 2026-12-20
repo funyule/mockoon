@@ -1,0 +1,19 @@
+services:
+    mock:
+        build: .
+        image: mockoon-dev:local
+        ports:
+            - "3000:3000"
+        volumes:
+            - ./examples/demo.json:/app/examples/demo.json:ro
+        command: ["--data", "/app/examples/demo.json", "--port", "3000"]
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "curl -f http://localhost:3000/api/test || exit 1",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 10s

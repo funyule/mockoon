@@ -1,22 +1,15 @@
-export const DOCKER_TEMPLATE = `FROM node:26-alpine
-
-RUN npm install -g @mockoon/cli@{{{version}}}
+export const DOCKER_TEMPLATE = `FROM mockoon-dev:local
 {{#filePaths}}
-COPY {{{.}}} {{{.}}}
+COPY {{{path}}} /data/{{{name}}}
 {{/filePaths}}
-
-# Install curl for healthcheck and tzdata for timezone support.
-RUN apk --no-cache add curl tzdata
-
-# Do not run as root.
-RUN adduser --shell /bin/sh --disabled-password --gecos "" mockoon
-{{#filePaths}}
-RUN chown -R mockoon {{{.}}}
-{{/filePaths}}
-USER mockoon
 
 EXPOSE {{{ports}}}
 
 ENTRYPOINT {{{entrypoint}}}
 
-# Usage: docker run -p <host_port>:<container_port> mockoon-test`;
+# Build the repository image first:
+# docker build -t mockoon-dev:local .
+# Then, from the generated folder:
+# docker build -t mockoon-image .
+# docker run -p <host_port>:<container_port> mockoon-image
+`;

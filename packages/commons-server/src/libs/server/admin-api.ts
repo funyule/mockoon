@@ -153,8 +153,7 @@ export const createAdminEndpoint = (
 
   app.get(adminApiPrefix, (req, res) => {
     res.send({
-      response:
-        "Welcome to Mockoon's admin API. Check the documentation at https://mockoon.com/docs/latest/admin-api/overview/ for more information."
+            response: "Welcome to Mockoon's admin API."
     });
   });
 

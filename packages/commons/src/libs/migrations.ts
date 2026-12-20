@@ -4,7 +4,7 @@ import {
   RouteDefault,
   RouteResponseDefault
 } from '../constants/environment-schema.constants';
-import { DataBucket, Environment } from '../models/environment.model';
+import { Callback, DataBucket, Environment } from '../models/environment.model';
 import { Folder } from '../models/folder.model';
 import {
   PostMigrationAction,
@@ -627,6 +627,61 @@ export const Migrations: {
         });
       }
     }
+        },
+        /**
+         * Replace Faker 9 internet.userName with the Faker 10 internet.username method
+         * and drop upstream documentation URLs from template strings.
+         */
+        {
+            id: 34,
+            migrationFunction: (environment: Environment): void => {
+                const rewriteTemplate = (
+                    value: string | undefined
+                ): string | undefined => {
+                    if (!value) {
+                        return value;
+                    }
+
+                    return value
+                        .split('internet.userName')
+                        .join('internet.username')
+                        .split(
+                            'For more information about templating: https://mockoon.com/docs/latest/templating/overview/'
+                        )
+                        .join('Generate a random JSON body with templating.')
+                        .split(
+                            "\n\nLearn more about Mockoon's routing: https://mockoon.com/docs/latest/api-endpoints/routing/"
+                        )
+                        .join('')
+                        .split(
+                            '\nTo learn more: https://mockoon.com/docs/latest/route-responses/global-routes-with-rules/'
+                        )
+                        .join('')
+                        .split(
+                            '\nTo learn more: https://mockoon.com/docs/latest/server-configuration/proxy-mode/'
+                        )
+                        .join('')
+                        .split(
+                            '\nTo learn more: https://mockoon.com/docs/latest/logging-and-recording/requests-logging/'
+                        )
+                        .join('');
+                };
+
+                environment.data?.forEach((data: DataBucket) => {
+                    data.value = rewriteTemplate(data.value) ?? data.value;
+                });
+                environment.routes?.forEach((route: Route) => {
+                    route.responses.forEach((routeResponse) => {
+                        routeResponse.body =
+                            rewriteTemplate(routeResponse.body) ?? routeResponse.body;
+                    });
+                });
+                environment.callbacks?.forEach((callback: Callback) => {
+                    if (callback.body) {
+                        callback.body = rewriteTemplate(callback.body) ?? callback.body;
+                    }
+                });
+            }
   }
 ];
 
