@@ -95,8 +95,8 @@ export default class Mcp extends Command {
       const config = `{
   "servers": {
     "mockoon": {
-      "command": "npx",
-      "args": ["-y", "@mockoon/cli", "mcp"]
+      "command": "node",
+      "args": ["./packages/cli/bin/run.js", "mcp"]
     }
   }
 }`;
@@ -106,8 +106,7 @@ export default class Mcp extends Command {
           '\n\nThe exact key (e.g. "servers" vs "mcpServers") may vary by client.\n\n' +
           'To include mock files from additional directories, set the MOCKOON_DATA_DIRS\n' +
           'environment variable to a semicolon-separated list of directory paths:\n\n' +
-          '  "env": { "MOCKOON_DATA_DIRS": "/path/to/dir1;/path/to/dir2" }\n\n' +
-          'More info: https://mockoon.com/cli/'
+          '  "env": { "MOCKOON_DATA_DIRS": "/path/to/dir1;/path/to/dir2" }'
       );
 
       return;

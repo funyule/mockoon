@@ -15,7 +15,6 @@ import {
   listenServerEvents
 } from '@mockoon/commons-server';
 import { Command, Flags } from '@oclif/core';
-import { watch } from 'chokidar';
 import { join, resolve } from 'path';
 import { format } from 'util';
 import { Config } from '../config';
@@ -96,8 +95,7 @@ export default class Start extends Command {
       default: defaultEnvironmentVariablesPrefix
     }),
     'disable-admin-api': Flags.boolean({
-      description:
-        'Disable the admin API, enabled by default (more info: https://mockoon.com/docs/latest/admin-api/overview/)',
+      description: 'Disable the admin API, enabled by default',
       default: false
     }),
     'admin-api-token': Flags.string({
@@ -114,7 +112,7 @@ export default class Start extends Command {
     }),
     'disable-tls': Flags.boolean({
       description:
-        'Disable TLS for all environments. TLS configuration is part of the environment configuration (more info: https://mockoon.com/docs/latest/server-configuration/serving-over-tls/).',
+        'Disable TLS for all environments. TLS configuration is part of the environment configuration.',
       default: false
     }),
     'max-transaction-logs': Flags.integer({
@@ -155,11 +153,6 @@ export default class Start extends Command {
       description: 'Local files watch polling interval in milliseconds',
       default: 2000
     }),
-    token: Flags.string({
-      char: 'k',
-      description: 'Mockoon cloud access token',
-      env: 'MOCKOON_CLOUD_TOKEN'
-    }),
     'max-callback-depth': Flags.integer({
       description: `Maximum call stack depth for route responses with callback functions (default: ${defaultMaxCallbackDepth})`,
       default: defaultMaxCallbackDepth
@@ -191,17 +184,6 @@ export default class Start extends Command {
         'Invalid Faker.js locale. See documentation for supported locales (https://github.com/mockoon/mockoon/blob/main/packages/cli/README.md#fakerjs-options).'
       );
     }
-    if (
-      userFlags.data.some(
-        (dataFilePath) =>
-          dataFilePath.startsWith(Config.cloudScheme) && !userFlags.token
-      )
-    ) {
-      this.error(
-        'A token is required to load cloud environments. Use the --token flag or set the MOCKOON_CLOUD_TOKEN environment variable.'
-      );
-    }
-
     try {
       for (const [index, dataFilePath] of userFlags.data.entries()) {
         const parsedEnvironment = await parseDataFile(
@@ -212,8 +194,7 @@ export default class Start extends Command {
             proxy: userFlags.proxy as 'enabled' | 'disabled',
             disableExternalRefs: userFlags['disable-external-refs']
           },
-          userFlags.repair,
-          userFlags.token
+          userFlags.repair
         );
         const server = this.createServer({
           environment: parsedEnvironment.environment,
@@ -253,6 +234,7 @@ export default class Start extends Command {
         });
 
         if (!dataFilePath.startsWith('http') && userFlags.watch) {
+          const { watch } = await import('chokidar');
           const watcher = watch(dataFilePath, {
             ignoreInitial: true,
             persistent: false,
@@ -270,8 +252,7 @@ export default class Start extends Command {
                   proxy: userFlags.proxy as 'enabled' | 'disabled',
                   disableExternalRefs: userFlags['disable-external-refs']
                 },
-                userFlags.repair,
-                userFlags.token
+                userFlags.repair
               );
 
               server.stop();

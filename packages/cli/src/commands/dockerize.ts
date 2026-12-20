@@ -51,9 +51,10 @@ export default class Dockerize extends Command {
     }
 
     try {
-      const filePaths: string[] = [];
+      const filePaths: { path: string; name: string }[] = [];
       let entrypoint: string[] = [
-        'mockoon-cli',
+        'node',
+        '/app/packages/cli/bin/run.js',
         'start',
         '--disable-log-to-file',
         '--data'
@@ -80,8 +81,8 @@ export default class Dockerize extends Command {
             pathResolve(dockerfilePath.dir, fileName)
           );
         }
-        filePaths.push(`./${fileName}`);
-        entrypoint.push(`./${fileName}`);
+        filePaths.push({ path: `./${fileName}`, name: fileName });
+        entrypoint.push(`/data/${fileName}`);
       }
 
       entrypoint = [...entrypoint, '--port', ...userFlags.port.map(String)];
