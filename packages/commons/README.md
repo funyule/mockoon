@@ -1,3 +1,3 @@
 # Commons
 
-Shared types, schema helpers, and utilities used by the CLI and the local application.
+Shared types, schema helpers, and utilities used by the mock server CLI.

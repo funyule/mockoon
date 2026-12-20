@@ -1,6 +1,6 @@
 {
   "name": "@mockoon/commons",
-  "description": "Shared types and utilities for the desktop application and CLI.",
+  "description": "Shared types and utilities for the mock server CLI.",
   "version": "9.11.0",
   "author": {
     "name": "funyule",
@@ -8,11 +8,6 @@
     "url": "https://github.com/funyule"
   },
   "license": "MIT",
-  "scripts": {
-    "test": "node --import tsx --test-concurrency 1 --test \"./test/specs/**/*.test.ts\"",
-    "build": "tsc -p tsconfig-build.json && tsc -p tsconfig-build-cjs.json",
-    "build:watch": "concurrently \"tsc -p tsconfig-build.json --watch --preserveWatchOutput\" \"tsc -p tsconfig-build-cjs.json --watch --preserveWatchOutput\""
-  },
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "files": [

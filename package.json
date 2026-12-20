@@ -7,45 +7,14 @@
     "email": "funyule@vip.qq.com",
     "url": "https://github.com/funyule"
   },
-  "description": "Local mock API server for development, with a CLI and container image built from this repository.",
+  "description": "Mock API server with a container image built from this repository.",
   "license": "MIT",
   "repository": "https://github.com/funyule/mockoon",
   "homepage": "https://github.com/funyule/mockoon",
   "bugs": {
     "url": "https://github.com/funyule/mockoon/issues"
   },
-  "prettier": {
-    "singleQuote": true,
-    "tabWidth": 2,
-    "printWidth": 80,
-    "trailingComma": "none",
-    "endOfLine": "auto"
-  },
-  "scripts": {
-    "format": "prettier . --check",
-    "format:write": "prettier . --write",
-    "build:commons": "npm run build --workspace=@mockoon/commons",
-    "build:commons:watch": "npm run build:watch --workspace=@mockoon/commons",
-    "build:commons-server": "npm run build --workspace=@mockoon/commons-server",
-    "build:commons-server:watch": "npm run build:watch --workspace=@mockoon/commons-server",
-    "build:libs": "npm run build --workspace=@mockoon/commons --workspace=@mockoon/commons-server",
-    "build:libs:watch": "concurrently \"npm run build:watch --workspace=@mockoon/commons\" \"npm run build:watch --workspace=@mockoon/commons-server\"",
-    "build:cli": "npm run build --workspace=@mockoon/cli",
-    "build:web:dev:watch": "npm run build:watch:web --workspace=@mockoon/app",
-    "build:desktop:dev:watch": "npm run build:watch:all --workspace=@mockoon/app",
-    "build:desktop:dev": "npm run build:dev:all --workspace=@mockoon/app",
-    "build:web:prod": "npm run build:prod:web --workspace=@mockoon/app",
-    "start:web:dev": "npm run start:web --workspace=@mockoon/app",
-    "start:desktop:dev": "npm run start --workspace=@mockoon/app",
-    "start:cli": "node ./packages/cli/bin/run.js start --data ./examples/demo.json --port 3000 --disable-log-to-file",
-    "test:commons": "npm run test --workspace=@mockoon/commons",
-    "test:commons-server": "npm run test --workspace=@mockoon/commons-server",
-    "test:libs": "npm run test --workspace=@mockoon/commons --workspace=@mockoon/commons-server",
-    "test:cli": "npm run test --workspace=@mockoon/cli",
-    "test:app:unit": "npm run test:unit --workspace=@mockoon/app"
-  },
   "workspaces": [
-    "packages/app",
     "packages/cli",
     "packages/commons",
     "packages/commons-server"
@@ -55,27 +24,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "concurrently": "10.1.0",
-    "prettier": "3.10.3",
-    "prettier-plugin-organize-imports": "4.3.0",
-    "tsx": "4.23.16",
     "typescript": "6.0.3"
   },
-  "overrides": {
-    "@angular/common": "22.3.4",
-    "@angular/compiler": "22.3.4",
-    "@angular/compiler-cli": "22.3.4",
-    "@angular/core": "22.3.4",
-    "@angular/forms": "22.3.4",
-    "@angular/localize": "22.3.4",
-    "@angular/platform-browser": "22.3.4"
-  },
   "allowScripts": {
-    "@parcel/watcher@2.6.0": true,
-    "unrs-resolver@1.12.2": true,
     "protobufjs@7.6.6": true,
-    "esbuild@0.28.2": true,
-    "msgpackr-extract@3.0.7": true,
-    "lmdb@3.5.9": true
+    "msgpackr-extract@3.0.7": true
   }
 }

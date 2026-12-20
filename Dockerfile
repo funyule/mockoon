@@ -6,7 +6,14 @@ COPY package.json package-lock.json .npmrc tsconfig.json ./
 COPY packages ./packages
 
 RUN npm ci
-RUN npm run build:libs && npm run build:cli
+RUN npx tsc -p packages/commons/tsconfig-build.json \
+  && npx tsc -p packages/commons/tsconfig-build-cjs.json \
+  && npx tsc -p packages/commons-server/tsconfig-build.json \
+  && npx tsc -p packages/commons-server/tsconfig-build-cjs.json
+RUN cd packages/cli \
+  && rm -rf dist \
+  && npx tsc -b tsconfig-build.json \
+  && npx oclif manifest
 RUN npm prune --omit=dev
 
 FROM node:24-bookworm-slim

@@ -1,11 +1,8 @@
 # CLI
 
-Run a mock API from a data file:
+The container starts the mock server with:
 
 ```bash
-npm install
-npm run build:libs
-npm run build:cli
 node ./packages/cli/bin/run.js start --data ./examples/demo.json --port 3000
 ```
 

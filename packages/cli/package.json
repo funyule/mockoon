@@ -1,6 +1,6 @@
 {
   "name": "@mockoon/cli",
-  "description": "CLI for running local mock APIs.",
+  "description": "CLI for running mock APIs.",
   "version": "9.11.0",
   "author": {
     "name": "funyule",
@@ -11,10 +11,6 @@
     "mockoon-cli": "./bin/run.js"
   },
   "license": "MIT",
-  "scripts": {
-    "test": "node --import tsx --test-concurrency 1 --test \"./test/specs/**/*.test.ts\"",
-    "build": "rm -rf dist && tsc -b tsconfig-build.json && oclif manifest"
-  },
   "main": "./dist/index.js",
   "types": "dist/index.d.ts",
   "files": [

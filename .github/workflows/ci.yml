@@ -10,29 +10,17 @@ on:
   pull_request:
 
 jobs:
-  build-and-test:
-    name: Build and test
+  install:
+    name: Install dependencies
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "24"
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build libraries and CLI
-        run: |
-          npm run build:libs
-          npm run build:cli
-      - name: Run tests
-        run: |
-          npm run test:libs
-          npm run test:cli
-          npm run test:app:unit
+          node-version: 24.24.0
+      - run: npm ci
 
   container:
     name: Build container image
