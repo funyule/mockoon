@@ -80,7 +80,7 @@ export default class Start extends Command {
     'faker-locale': Flags.string({
       char: 'c',
       description:
-        "Faker locale (e.g. 'en', 'en_GB', etc. For supported locales, see documentation: https://github.com/mockoon/mockoon/blob/main/packages/cli/README.md#fakerjs-options)",
+        "Faker locale (e.g. 'en', 'en_GB', etc. For supported locales, see documentation: https://github.com/funyule/mockoon/blob/main/packages/cli/README.md#fakerjs-options)",
       default: 'en'
     }),
     'faker-seed': Flags.integer({
@@ -181,7 +181,7 @@ export default class Start extends Command {
       )
     ) {
       this.error(
-        'Invalid Faker.js locale. See documentation for supported locales (https://github.com/mockoon/mockoon/blob/main/packages/cli/README.md#fakerjs-options).'
+        'Invalid Faker.js locale. See documentation for supported locales (https://github.com/funyule/mockoon/blob/main/packages/cli/README.md#fakerjs-options).'
       );
     }
     try {
