@@ -1,6 +1,6 @@
 # CLI
 
-CLI for running mock APIs from this repository. The supported way to run it is the root [`Dockerfile`](../../Dockerfile).
+CLI for running mock APIs from this repository. Prefer Docker Compose from the repo root (see the root [`README.md`](../../README.md)). The image is built from the root [`Dockerfile`](../../Dockerfile). Host compile is `npx tsc` plus `npx oclif manifest` as listed in that README — there are no CLI npm scripts.
 
 Author: funyule (`funyule@vip.qq.com`). Homepage: [https://github.com/funyule/mockoon](https://github.com/funyule/mockoon).
 

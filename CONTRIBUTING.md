@@ -15,7 +15,6 @@ There is no desktop app, local GUI, or cloud package in this tree. Root and work
 ## Workflow
 
 1. Create a branch from `main`.
-2. Install dependencies with `npm install`.
-3. Build and run the container with `docker compose up --build`.
-4. Check [http://localhost:3000/api/test](http://localhost:3000/api/test).
-5. Open a pull request against `main`.
+2. Run locally as described in [README.md](./README.md) (Docker Compose first). If you use the host CLI, install with `npm ci` (lockfile) and compile with the `npx tsc` commands listed there — there are no lint, format, or build npm scripts.
+3. Check [http://localhost:3000/api/test](http://localhost:3000/api/test).
+4. Open a pull request against `main`.
